@@ -6,7 +6,7 @@ This file is the single source of truth for Claude Code, Codex and GitHub Copilo
 
 ## What this repo is
 
-Public, copy-paste agent ingredients: Claude **skills** (`skills/`), drop-in **instructions** (`instructions/`) and GitHub **workflows** (`workflows/`). Everything here must be useful to a stranger and safe to publish.
+Public, copy-paste agent ingredients for Claude Code, Codex, GitHub Copilot and other agents: **skills** (`skills/`), drop-in **instructions** (`instructions/`) and GitHub **workflows** (`workflows/`). Everything here must be useful to a stranger and safe to publish.
 
 ## Layout
 
@@ -14,14 +14,14 @@ Public, copy-paste agent ingredients: Claude **skills** (`skills/`), drop-in **i
 |---|---|
 | `skills/<name>/SKILL.md` | One skill per folder. Helpers live in `skills/<name>/scripts/`. |
 | `tests/<name>/` | Tests for a skill's helpers, kept outside the skill so installs stay lean. `tests/release/` and `tests/sync-agent-files/` test the scripts of the same name. |
-| `template/SKILL.md` | Start new skills from this. |
+| `template/SKILL.template.md` | Start new skills from this. It isn't named `SKILL.md`, so skill installers don't pick it up as a skill. |
 | `instructions/` | Drop-in rules files for other repos. |
 | `workflows/` | Copy-paste GitHub Actions templates. `.github/workflows/` runs this repo's own CI. |
 | `scripts/validate.py` | Checks skill spec, plugin catalog, changelog and README index. |
 | `scripts/build_index.py` | Regenerates the README skills table. |
 | `scripts/sync_agent_files.py` | Regenerates `.github/copilot-instructions.md` from this file and checks that `CLAUDE.md` imports it. |
 | `scripts/release.py` | Conventional Commit title check, next-version calculation and changelog cut, used by CI and `release.yml`. |
-| `.claude-plugin/marketplace.json` | Plugin catalog, so people can install with `/plugin`. |
+| `.claude-plugin/marketplace.json` | Plugin catalog. Claude Code, Codex CLI and Copilot CLI all install from it, and CI checks that they can. |
 | `site/` | The docs site (Astro Starlight), published to GitHub Pages. |
 | `scripts/build_docs.py` | Generates the site's skill, instruction, workflow, changelog and contributing pages from the repo. |
 | `scripts/check_docs.py` | Checks the built site: every page exists, search is indexed, nothing private leaked. |
@@ -62,7 +62,7 @@ The site at https://satnoodle.github.io/noodle-bowl/ is built from this repo, so
 
 ## CI and merging
 
-- CI checks the PR title and versions, validates skills, checks the synced design tokens, runs the helper tests, lints shell scripts with shellcheck, checks links, builds the docs site, and runs the NVIDIA SkillEvaluator Tier 1 quality gate (minimum score and rules in [CONTRIBUTING.md](CONTRIBUTING.md#quality-gate)).
+- CI checks the PR title and versions, validates skills, checks the synced design tokens, runs the helper tests, installs the plugin with the Claude Code, Codex and Copilot CLIs and `npx skills` (job `agents`), lints shell scripts with shellcheck, checks links, builds the docs site, and runs the NVIDIA SkillEvaluator Tier 1 quality gate (minimum score and rules in [CONTRIBUTING.md](CONTRIBUTING.md#quality-gate)).
 - The owner's PRs squash-merge automatically once every check passes. Add the `hold` label to keep one open.
 - Never skip, disable or delete a check or test to get green.
 

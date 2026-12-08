@@ -64,6 +64,42 @@ jobs:
       - name: claude plugin validate
         run: npx -y @anthropic-ai/claude-code@latest plugin validate .
 
+  agents:
+    name: Install in every agent
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # Installs this checkout the way users do, in each agent's own CLI, and
+      # fails unless every skill under skills/ arrives. No sign-in is needed.
+      - name: Install with Claude Code, Codex, Copilot and skills CLIs
+        run: |
+          set -euo pipefail
+          want=$(ls -d skills/*/ | wc -l)
+          npm i -g @anthropic-ai/claude-code@latest @openai/codex@latest @github/copilot@latest skills@latest >/dev/null
+          export HOME="$RUNNER_TEMP/home"; mkdir -p "$HOME"
+          count() { find "$1" -name SKILL.md -path '*/skills/*' | wc -l; }
+          check() { echo "$1: $2 of $want skills"; [ "$2" -eq "$want" ] || { echo "::error::$1 installed $2 skills, expected $want"; exit 1; }; }
+
+          claude plugin marketplace add "$GITHUB_WORKSPACE"
+          claude plugin install noodle-bowl@satnoodle
+          check claude "$(count "$HOME/.claude/plugins/cache/satnoodle/noodle-bowl")"
+
+          codex plugin marketplace add "$GITHUB_WORKSPACE"
+          codex plugin add noodle-bowl@satnoodle
+          check codex "$(count "$HOME/.codex/plugins/cache/satnoodle/noodle-bowl")"
+
+          copilot plugin marketplace add "$GITHUB_WORKSPACE"
+          out=$(copilot plugin install noodle-bowl@satnoodle); echo "$out"
+          check copilot "$(echo "$out" | sed -n 's/.*Installed \([0-9]*\) skills.*/\1/p')"
+
+          proj="$RUNNER_TEMP/proj"; mkdir -p "$proj" && cd "$proj" && git init -q
+          npx skills add "$GITHUB_WORKSPACE" --skill '*' -a claude-code -a codex -a github-copilot -y --copy
+          check "skills (.agents)" "$(count .agents/skills)"
+          check "skills (.claude)" "$(count .claude/skills)"
+
   shellcheck:
     name: Lint shell scripts
     runs-on: ubuntu-latest
@@ -157,7 +193,7 @@ jobs:
 
   automerge:
     name: Auto-merge own PRs on green
-    needs: [conventions, validate, plugin, shellcheck, links, docs, skill-eval]
+    needs: [conventions, validate, plugin, agents, shellcheck, links, docs, skill-eval]
     if: >-
       github.event_name == 'pull_request' &&
       github.event.pull_request.draft == false &&

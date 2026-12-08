@@ -171,12 +171,18 @@ def render_skill(s):
     tree = f'<ul class="nb-files"><li><code>SKILL.md</code></li>{files}</ul>'
     header = f"""<div class="nb-skill-head" data-pagefind-ignore>
 <div class="nb-chips">{''.join(chips)}</div>
-<p class="nb-when"><strong>When Claude loads it:</strong> {html.escape(s["description"])}</p>
+<p class="nb-when"><strong>When your agent loads it:</strong> {html.escape(s["description"])}</p>
 <details class="nb-get"><summary>Get just this skill</summary>
 
 ```bash
+npx skills add satnoodle/noodle-bowl --skill {s["name"]}
+```
+
+Or copy the folder by hand into `~/.agents/skills/` (Codex and Copilot) or `~/.claude/skills/` (Claude Code).
+
+```bash
 git clone --depth 1 {REPO}
-cp -r noodle-bowl/skills/{s["name"]} ~/.claude/skills/
+mkdir -p ~/.agents/skills && cp -r noodle-bowl/skills/{s["name"]} ~/.agents/skills/
 ```
 
 {tree}

@@ -4,9 +4,9 @@ Thanks for adding to the bowl. Every piece here is small, copyable and checked b
 
 ## Add a skill
 
-1. Copy `template/SKILL.md` to `skills/<your-skill>/SKILL.md`.
+1. Copy `template/SKILL.template.md` to `skills/<your-skill>/SKILL.md`.
 2. Name it in lowercase with hyphens (`pr-autopsy`, not `PR_Autopsy` or `helper`). The `name` field must match the folder.
-3. Write the `description` as **what it does + when to use it**, in the words people actually type. Claude reads only this line when deciding whether to load the skill, so it's the most important sentence you'll write. Example: `Diagnose a failed GitHub Actions run... Use when a PR's CI is red...`
+3. Write the `description` as **what it does + when to use it**, in the words people actually type. Agents read only this line when deciding whether to load the skill, so it's the most important sentence you'll write. Example: `Diagnose a failed GitHub Actions run... Use when a PR's CI is red...`
 4. Fill in `When to use`, `When not to use` and `Steps`. Keep `SKILL.md` under 500 lines; put long reference material in `references/` and link it one level deep.
 5. Put helper code in `scripts/` and refer to it by a path relative to the skill folder, so it still works after someone installs the skill.
 6. Put tests in `tests/<your-skill>/`, not inside the skill folder, so installs stay lean.
