@@ -3,7 +3,7 @@ import sys
 import unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "scripts"))
+sys.path.insert(0, str(HERE.parents[1] / "skills" / "rule-triage" / "scripts"))
 import triage  # noqa: E402
 
 FIXTURES = HERE / "fixtures"

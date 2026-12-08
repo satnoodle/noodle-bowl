@@ -1,6 +1,9 @@
 ---
 name: rule-triage
 description: Shrink a bloated CLAUDE.md or AGENTS.md by sorting every rule into enforce (move it to a hook, linter or CI check), keep (with a one-line reason) or cut (duplicate, dead path, vague). Use when an agent keeps ignoring rules, the rules file keeps growing, or someone asks to clean up, audit or trim their CLAUDE.md or AGENTS.md.
+license: MIT
+metadata:
+  author: satnoodle
 ---
 
 # rule-triage ✂️
@@ -13,11 +16,22 @@ Rules files only grow. Old rules stay because nobody remembers why they were add
 | **Keep** | It needs judgment and still matters | Keep it, with a one-line reason (its receipt) |
 | **Cut** | Duplicate, points at a path that no longer exists, or too vague to check | Delete it, or rewrite it so it is concrete |
 
+## When to use
+
+- An agent keeps ignoring rules in `CLAUDE.md` or `AGENTS.md`.
+- The rules file has grown past what anyone reads, or nobody remembers why a rule exists.
+- Someone asks to clean up, audit or trim their agent rules.
+
+## When not to use
+
+- Writing a rules file from scratch. Start from a short template instead.
+- Rules that are a legal or compliance requirement. Keep those as written and ask before touching them.
+
 ## Steps
 
-1. **Scan.** Run the helper from the repo root. It reads `CLAUDE.md`, `AGENTS.md` or `.claude/CLAUDE.md` (or a file you pass) and flags each bullet rule:
+1. **Scan.** Run the helper bundled in this skill's `scripts/` folder from the target repo's root. It reads `CLAUDE.md`, `AGENTS.md` or `.claude/CLAUDE.md` (or a file you pass) and flags each bullet rule:
    ```bash
-   python skills/rule-triage/scripts/triage.py            # or: triage.py path/to/AGENTS.md --budget 100
+   python <this-skill>/scripts/triage.py            # or: triage.py path/to/AGENTS.md --budget 100
    ```
    | Flag | Meaning |
    |---|---|

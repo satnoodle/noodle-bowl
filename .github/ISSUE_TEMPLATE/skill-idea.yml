@@ -1,0 +1,27 @@
+name: Skill idea
+description: Suggest a skill, instruction or workflow for the bowl
+labels: [idea]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options: [Skill, Instruction, Workflow]
+    validations:
+      required: true
+  - type: textarea
+    id: pain
+    attributes:
+      label: What keeps going wrong?
+      description: The pain, in a sentence or two. What do you do by hand today?
+    validations:
+      required: true
+  - type: textarea
+    id: trigger
+    attributes:
+      label: When should it kick in?
+      description: What would you type or what would be happening when this should run?
+  - type: textarea
+    id: done
+    attributes:
+      label: What does "done" look like?

@@ -19,6 +19,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/validate.py
+      - name: Test skill helpers
+        run: |
+          for t in tests/*/; do
+            [ -d "$t" ] || continue
+            python -m unittest discover -s "$t" -t "$t" -v
+          done
 
   shellcheck:
     name: Lint shell scripts
