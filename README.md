@@ -2,31 +2,36 @@
 
 [![CI](https://github.com/satnoodle/noodle-bowl/actions/workflows/ci.yml/badge.svg)](https://github.com/satnoodle/noodle-bowl/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-orange)
 
-**A bowl of agent ingredients.** Three kinds, each as important as the others: **skills** that teach Claude new tricks, **instructions** that keep agents on your house rules, and **workflows**: GitHub Actions that test, merge and release your work on autopilot.
+**A bowl of agent ingredients.** Three kinds, each as important as the others: **skills** that teach your coding agent new tricks, **instructions** that keep agents on your house rules, and **workflows**: GitHub Actions that test, merge and release your work on autopilot.
 
 Every piece is a single folder you can copy into your own setup. Browse them all on the [docs site](https://satnoodle.github.io/noodle-bowl/).
 
 ## Install
 
-**Claude Code plugin** (recommended, gets updates):
+Works with **Claude Code**, **OpenAI Codex** and **GitHub Copilot**, plus any agent that reads [Agent Skills](https://agentskills.io). One plugin catalog serves all three, so updates arrive the same way everywhere.
 
-```text
-/plugin marketplace add satnoodle/noodle-bowl
-/plugin install noodle-bowl@satnoodle
-```
+| Agent | Install (gets updates) |
+|---|---|
+| Claude Code | `/plugin marketplace add satnoodle/noodle-bowl`, then `/plugin install noodle-bowl@satnoodle` |
+| Codex CLI | `codex plugin marketplace add satnoodle/noodle-bowl`, then `codex plugin add noodle-bowl@satnoodle` |
+| Copilot CLI | `copilot plugin marketplace add satnoodle/noodle-bowl`, then `copilot plugin install noodle-bowl@satnoodle` |
+| Any of them, by skill | `npx skills add satnoodle/noodle-bowl` or `gh skill install satnoodle/noodle-bowl --all` |
 
-**Any agent that reads Agent Skills** (Claude Code, Codex, Cursor and others):
+**By hand:** copy any folder under `skills/` into one of these.
 
-```bash
-npx skills add satnoodle/noodle-bowl
-```
-
-**By hand:** copy any folder under `skills/` into `~/.claude/skills/` (or your project's `.claude/skills/`).
+| Agent | Personal | One project |
+|---|---|---|
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| Codex | `~/.agents/skills/` | `.agents/skills/` |
+| GitHub Copilot (CLI, cloud agent, VS Code, JetBrains, Visual Studio) | `~/.copilot/skills/` or `~/.agents/skills/` | `.github/skills/`, `.agents/skills/` or `.claude/skills/` |
 
 ```bash
 git clone https://github.com/satnoodle/noodle-bowl
-cp -r noodle-bowl/skills/* ~/.claude/skills/
+mkdir -p ~/.agents/skills && cp -r noodle-bowl/skills/* ~/.agents/skills/   # Codex and Copilot
+mkdir -p ~/.claude/skills && cp -r noodle-bowl/skills/* ~/.claude/skills/   # Claude Code
 ```
+
+What works where, and the limits, is on the [compatibility page](https://satnoodle.github.io/noodle-bowl/compatibility/).
 
 ## Skills
 
@@ -54,10 +59,10 @@ cp -r noodle-bowl/skills/* ~/.claude/skills/
 ```text
 skills/<name>/SKILL.md      one folder per skill (plus optional scripts/, references/, assets/)
 tests/<name>/               tests for a skill's helpers, kept out of what you install
-template/SKILL.md           start here for a new skill
+template/SKILL.template.md  start here for a new skill
 instructions/               drop-in agent rules files
 workflows/                  copy-paste GitHub Actions
-.claude-plugin/             plugin catalog for /plugin install
+.claude-plugin/             plugin catalog for Claude Code, Codex and Copilot
 scripts/validate.py         the checks CI runs on every PR
 site/                       the docs site, generated from the repo on every build
 ```
