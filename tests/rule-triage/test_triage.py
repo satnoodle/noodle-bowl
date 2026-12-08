@@ -55,5 +55,30 @@ class TriageTest(unittest.TestCase):
         self.assertEqual(triage.main(args + ["--strict"]), 1)
 
 
+
+class FindDefaultTest(unittest.TestCase):
+    def make(self, *names):
+        import tempfile
+        root = pathlib.Path(tempfile.mkdtemp())
+        for name in names:
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text("- a rule\n", encoding="utf-8")
+        return root
+
+    def test_prefers_agents_md_over_a_claude_import(self):
+        root = self.make("CLAUDE.md", "AGENTS.md")
+        self.assertEqual(triage.find_default(root).name, "AGENTS.md")
+
+    def test_falls_back_to_claude_md(self):
+        root = self.make("CLAUDE.md")
+        self.assertEqual(triage.find_default(root).name, "CLAUDE.md")
+
+    def test_finds_copilot_instructions(self):
+        root = self.make(".github/copilot-instructions.md")
+        self.assertEqual(triage.find_default(root).as_posix().split("/")[-2:], [".github", "copilot-instructions.md"])
+
+    def test_nothing_found(self):
+        self.assertIsNone(triage.find_default(self.make()))
+
 if __name__ == "__main__":
     unittest.main()

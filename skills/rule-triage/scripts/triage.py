@@ -114,14 +114,16 @@ def report(path, text, rules, budget):
 
 
 def find_default(root):
-    for name in ("CLAUDE.md", "AGENTS.md", ".claude/CLAUDE.md"):
+    # AGENTS.md first: in a repo shared by several agents it holds the rules,
+    # and CLAUDE.md is often a one-line `@AGENTS.md` import.
+    for name in ("AGENTS.md", "CLAUDE.md", ".claude/CLAUDE.md", ".github/copilot-instructions.md"):
         if (root / name).exists():
             return root / name
     return None
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Triage the rules in a CLAUDE.md / AGENTS.md file.")
+    ap = argparse.ArgumentParser(description="Triage the rules in an AGENTS.md, CLAUDE.md or Copilot instructions file.")
     ap.add_argument("file", nargs="?")
     ap.add_argument("--root", default=".", help="repo root used to check paths (default: .)")
     ap.add_argument("--budget", type=int, default=150, help="line budget for the file (default: 150)")
@@ -131,7 +133,7 @@ def main(argv=None):
     root = pathlib.Path(a.root)
     path = pathlib.Path(a.file) if a.file else find_default(root)
     if not path or not path.exists():
-        print("rule-triage: no CLAUDE.md or AGENTS.md found; pass a file path", file=sys.stderr)
+        print("rule-triage: no AGENTS.md, CLAUDE.md or .github/copilot-instructions.md found; pass a file path", file=sys.stderr)
         return 2
     text = path.read_text(encoding="utf-8")
     rules = triage(text, root)

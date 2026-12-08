@@ -1,6 +1,6 @@
 ---
 name: rule-triage
-description: Shrink a bloated CLAUDE.md or AGENTS.md by sorting every rule into enforce (move it to a hook, linter or CI check), keep (with a one-line reason) or cut (duplicate, dead path, vague). Use when an agent keeps ignoring rules, the rules file keeps growing, or someone asks to clean up, audit or trim their CLAUDE.md or AGENTS.md.
+description: Shrink a bloated AGENTS.md, CLAUDE.md or .github/copilot-instructions.md by sorting every rule into enforce (move it to a hook, linter or CI check), keep (with a one-line reason) or cut (duplicate, dead path, vague). Use when an agent keeps ignoring rules, the rules file keeps growing, or someone asks to clean up, audit or trim their agent rules file.
 license: MIT
 metadata:
   author: satnoodle
@@ -18,7 +18,7 @@ Rules files only grow. Old rules stay because nobody remembers why they were add
 
 ## When to use
 
-- An agent keeps ignoring rules in `CLAUDE.md` or `AGENTS.md`.
+- An agent keeps ignoring rules in `AGENTS.md`, `CLAUDE.md` or `.github/copilot-instructions.md`.
 - The rules file has grown past what anyone reads, or nobody remembers why a rule exists.
 - Someone asks to clean up, audit or trim their agent rules.
 
@@ -29,7 +29,7 @@ Rules files only grow. Old rules stay because nobody remembers why they were add
 
 ## Steps
 
-1. **Scan.** Run the helper bundled in this skill's `scripts/` folder from the target repo's root. It reads `CLAUDE.md`, `AGENTS.md` or `.claude/CLAUDE.md` (or a file you pass) and flags each bullet rule:
+1. **Scan.** Run the helper bundled in this skill's `scripts/` folder from the target repo's root. It reads the first of `AGENTS.md`, `CLAUDE.md`, `.claude/CLAUDE.md` or `.github/copilot-instructions.md` it finds (or a file you pass) and flags each bullet rule. If `CLAUDE.md` only imports `AGENTS.md` (`@AGENTS.md`), or the Copilot file is generated from it, triage `AGENTS.md` and leave the others alone:
    ```bash
    python <this-skill>/scripts/triage.py            # or: triage.py path/to/AGENTS.md --budget 100
    ```
@@ -42,11 +42,11 @@ Rules files only grow. Old rules stay because nobody remembers why they were add
    | `WHY` | a never/always rule with no reason attached |
 
    The flags are hints, not verdicts. Read every rule yourself, flagged or not.
-2. **Decide each rule's fate** and show the user a table: line, rule, fate, and one line of reasoning. For `WHY` rules, check `git log -S "<rule text>" -- CLAUDE.md` for the commit that added it; if you still can't find a reason, ask the user instead of guessing.
+2. **Decide each rule's fate** and show the user a table: line, rule, fate, and one line of reasoning. For `WHY` rules, check `git log -S "<rule text>" -- <rules file>` for the commit that added it; if you still can't find a reason, ask the user instead of guessing.
 3. **Enforce.** For each rule marked Enforce, propose the smallest mechanical replacement in the tool the repo already uses:
    - formatting or style: the existing formatter or linter config
    - "before commit" or "tests must pass": a pre-commit hook or CI step
-   - "never edit X" or "never run Y": an agent hook that blocks the tool call (for Claude Code, a `PreToolUse` hook in `.claude/settings.json`)
+   - "never edit X" or "never run Y": an agent hook that blocks the tool call (for Claude Code, a `PreToolUse` hook in `.claude/settings.json`; for Codex or Copilot, their own hook config), or a CI check, which works whatever agent opened the PR
    Only delete the prose once the replacement exists and passes.
 4. **Rewrite the file.** Keep rules grouped under their existing headings, add the receipt inline (`because ...`), and stay under the line budget (150 by default). Put the old file's line count and the new one in your summary.
 5. **Re-run the helper** on the new file. Only `ENFORCE` flags for rules you deliberately kept as prose should remain.
