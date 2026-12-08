@@ -9,7 +9,15 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+### Added
+- Install steps for OpenAI Codex and GitHub Copilot: the same plugin catalog installs with `codex plugin add` and `copilot plugin install`, plus `gh skill install` and per-agent folder paths.
+- A "Works with" docs page with a compatibility matrix for Claude Code, Codex and Copilot, and its limits.
+- CI job `agents` installs the plugin with the Claude Code, Codex and Copilot CLIs and `npx skills` on every PR, and fails unless every skill arrives.
+- `.github/copilot-instructions.md`, generated from `AGENTS.md` by `scripts/sync_agent_files.py`, so Copilot Chat in every IDE follows the same repo rules as Claude Code and Codex. CI fails if it drifts.
+
 ### Changed
+- The skill template is now `template/SKILL.template.md`, so `npx skills add` no longer installs it as a fake `my-skill-name` skill.
+- Docs, README and the plugin description speak to any agent, not only Claude.
 - The NVIDIA SkillEvaluator Tier 1 check now blocks merges: every skill must score at least 80 and have no critical or high findings. See [Quality gate](CONTRIBUTING.md#quality-gate).
 
 ## [0.1.0] - 2026-12-08
@@ -24,7 +32,6 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 - `AGENTS.md` with repo rules for coding agents, and a thin `CLAUDE.md` that imports it.
 - Docs site built with Astro Starlight: a page for every skill, instruction and workflow generated from the repo, plus install, changelog and contributing pages, search, and light and dark themes. CI builds and link-checks it on every PR, and each merge to `main` publishes it to GitHub Pages.
 - Advisory CI job that runs NVIDIA SkillEvaluator Tier 1 (static, security and quality checks, no API key) on every skill and posts scores in the job summary.
-- `.github/copilot-instructions.md`, generated from `AGENTS.md` by `scripts/sync_agent_files.py`, so Copilot Chat in every IDE follows the same repo rules as Claude Code and Codex. CI fails if it drifts.
 - Enforced Semantic Versioning: pull request titles must follow Conventional Commits, and each merge to `main` works out the next version, updates the plugin catalog and this changelog, tags the release and publishes it on GitHub.
 
 ### Changed

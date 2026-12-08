@@ -1,22 +1,30 @@
 ---
-// The install "order ticket": three ways in, one card.
+// The install "order ticket": one tab per agent, one card.
 import { Tabs, TabItem, Code } from '@astrojs/starlight/components';
 ---
 
 <div class="nb-ticket">
 	<p class="nb-ticket-head">Pick how you want it served</p>
 	<Tabs syncKey="install">
-		<TabItem label="Claude Code plugin">
+		<TabItem label="Claude Code">
 			<Code lang="text" code={'/plugin marketplace add satnoodle/noodle-bowl\n/plugin install noodle-bowl@satnoodle'} />
-			<p>Gets every skill and every update. Recommended.</p>
+			<p>Gets every skill and every update.</p>
+		</TabItem>
+		<TabItem label="Codex">
+			<Code lang="bash" code={'codex plugin marketplace add satnoodle/noodle-bowl\ncodex plugin add noodle-bowl@satnoodle'} />
+			<p>Same catalog as Claude Code, so you get the same updates.</p>
+		</TabItem>
+		<TabItem label="Copilot">
+			<Code lang="bash" code={'copilot plugin marketplace add satnoodle/noodle-bowl\ncopilot plugin install noodle-bowl@satnoodle'} />
+			<p>For Copilot CLI. For VS Code, the cloud agent and other IDEs, use the Any agent tab.</p>
 		</TabItem>
 		<TabItem label="Any agent">
-			<Code lang="bash" code="npx skills add satnoodle/noodle-bowl" />
-			<p>Works with Claude Code, Codex, Cursor and other agents that read Agent Skills.</p>
+			<Code lang="bash" code={'npx skills add satnoodle/noodle-bowl\n# or, with GitHub CLI 2.90+\ngh skill install satnoodle/noodle-bowl --all'} />
+			<p>Installs into Claude Code, Codex, Copilot, Cursor and other agents that read Agent Skills.</p>
 		</TabItem>
 		<TabItem label="By hand">
-			<Code lang="bash" code={'git clone https://github.com/satnoodle/noodle-bowl\ncp -r noodle-bowl/skills/* ~/.claude/skills/'} />
-			<p>Copy only the folders you want. Each one stands on its own.</p>
+			<Code lang="bash" code={'git clone https://github.com/satnoodle/noodle-bowl\nmkdir -p ~/.agents/skills && cp -r noodle-bowl/skills/* ~/.agents/skills/'} />
+			<p><code>~/.agents/skills/</code> works for Codex and Copilot. Use <code>~/.claude/skills/</code> for Claude Code.</p>
 		</TabItem>
 	</Tabs>
 </div>

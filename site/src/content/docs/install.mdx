@@ -1,6 +1,6 @@
 ---
 title: Install
-description: Three ways to get noodle-bowl's skills into Claude Code or any agent that reads Agent Skills.
+description: Install noodle-bowl's skills in Claude Code, OpenAI Codex, GitHub Copilot or any agent that reads Agent Skills.
 ---
 
 import Ticket from '../../components/Ticket.astro';
@@ -8,38 +8,66 @@ import { Aside } from '@astrojs/starlight/components';
 
 <Ticket />
 
-## Claude Code plugin
+Every skill follows the open [Agent Skills](https://agentskills.io/specification) format, so the same folder works in every agent below. See [Works with](/noodle-bowl/compatibility/) for what each agent supports and the limits.
 
-The plugin route keeps you up to date. Claude Code offers an update whenever a new version is released.
+## As a plugin (gets updates)
+
+One plugin catalog, `.claude-plugin/marketplace.json`, serves Claude Code, Codex CLI and Copilot CLI. A new release shows up as an update in all three.
 
 ```text
+# Claude Code
 /plugin marketplace add satnoodle/noodle-bowl
 /plugin install noodle-bowl@satnoodle
 ```
 
-## Any agent that reads Agent Skills
+```bash
+# OpenAI Codex CLI
+codex plugin marketplace add satnoodle/noodle-bowl
+codex plugin add noodle-bowl@satnoodle
 
-The open [`skills`](https://www.npmjs.com/package/skills) CLI installs into Claude Code, Codex, Cursor and others.
+# GitHub Copilot CLI
+copilot plugin marketplace add satnoodle/noodle-bowl
+copilot plugin install noodle-bowl@satnoodle
+```
+
+## With a skills installer
+
+Both of these read `skills/*/SKILL.md` and copy the folders where each agent looks.
 
 ```bash
+# Vercel's skills CLI: pick agents with -a (claude-code, codex, github-copilot, ...)
 npx skills add satnoodle/noodle-bowl
+
+# GitHub CLI 2.90+: pick agents with --agent, personal install with --scope user
+gh skill install satnoodle/noodle-bowl --all
 ```
 
 ## By hand
 
-Every skill is a folder with a `SKILL.md`. Copy the ones you want into your personal skills folder, or into `.claude/skills/` inside one project.
+Every skill is a folder with a `SKILL.md`. Copy the ones you want to where your agent looks.
+
+| Agent | Personal (all projects) | One project |
+|---|---|---|
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| OpenAI Codex (CLI, IDE, app) | `~/.agents/skills/` | `.agents/skills/` |
+| GitHub Copilot (CLI, cloud agent, VS Code, JetBrains, Visual Studio) | `~/.copilot/skills/` or `~/.agents/skills/` | `.github/skills/`, `.agents/skills/` or `.claude/skills/` |
 
 ```bash
 git clone https://github.com/satnoodle/noodle-bowl
-cp -r noodle-bowl/skills/* ~/.claude/skills/
+mkdir -p ~/.agents/skills && cp -r noodle-bowl/skills/* ~/.agents/skills/   # Codex and Copilot
+mkdir -p ~/.claude/skills && cp -r noodle-bowl/skills/* ~/.claude/skills/   # Claude Code
 ```
+
+<Aside type="tip" title="One project, every agent">
+`.agents/skills/` in a repo is read by both Codex and Copilot. Add `.claude/skills/` (a copy or a symlink) and Claude Code reads the same skills too.
+</Aside>
 
 ## Instructions and workflows
 
 These aren't installed, they're copied. Each page has a one-line `curl` that drops the file where it belongs:
 
-- [Instructions](/noodle-bowl/instructions/) go in your repo root as `AGENTS.md` or `CLAUDE.md`.
-- [Workflows](/noodle-bowl/workflows/) go in `.github/workflows/`.
+- [Instructions](/noodle-bowl/instructions/) go in your repo root as `AGENTS.md`. Codex and Copilot read it directly. For Claude Code, add a `CLAUDE.md` whose only line is `@AGENTS.md`.
+- [Workflows](/noodle-bowl/workflows/) go in `.github/workflows/`. They're plain GitHub Actions and don't depend on any agent.
 
 <Aside type="tip" title="Nothing to configure">
 Every workflow runs on the built-in `GITHUB_TOKEN`. No secrets, no paid services.

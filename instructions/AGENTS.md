@@ -1,6 +1,6 @@
 # AGENTS.md starter
 
-A drop-in rules file for coding agents. Copy it into your repo as `AGENTS.md` (or `CLAUDE.md`) and edit to taste.
+A drop-in rules file for coding agents. Copy it into your repo root as `AGENTS.md` and edit to taste. Codex and GitHub Copilot's agents read `AGENTS.md` as is. For Claude Code, add a `CLAUDE.md` whose only line is `@AGENTS.md`, so both read the same rules.
 
 ## How we work
 - Small PRs (under ~400 lines), one idea per PR. Branch names: `idea/<slug>`, `fix/<slug>`.
