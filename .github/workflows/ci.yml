@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+    types: [opened, edited, synchronize, reopened, ready_for_review, labeled, unlabeled]
   push:
     branches: [main]
 
@@ -10,6 +10,26 @@ permissions:
   contents: read
 
 jobs:
+  conventions:
+    name: Conventional title and versioning
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The squash commit takes this title, and scripts/release.py reads it to pick
+      # the next version, so it must be a Conventional Commit.
+      - name: PR title is a Conventional Commit
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python scripts/release.py check-title "$TITLE"
+      - name: Versions are left to the release workflow
+        run: python scripts/release.py check-pr "origin/${{ github.base_ref }}"
+
   validate:
     name: Validate skills
     runs-on: ubuntu-latest
@@ -93,7 +113,7 @@ jobs:
 
   automerge:
     name: Auto-merge own PRs on green
-    needs: [validate, plugin, shellcheck, links, docs]
+    needs: [conventions, validate, plugin, shellcheck, links, docs]
     if: >-
       github.event_name == 'pull_request' &&
       github.event.pull_request.draft == false &&
@@ -106,12 +126,20 @@ jobs:
       pull-requests: write
       actions: write
     steps:
+      # The PR title becomes the squash commit subject, so the release workflow
+      # sees the Conventional Commit even when the PR has a single commit.
       - name: Squash-merge
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh pr merge "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" --squash --delete-branch
+          TITLE: ${{ github.event.pull_request.title }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr merge "$NUMBER" --repo "${{ github.repository }}" --squash --delete-branch --subject "$TITLE (#$NUMBER)"
       # A merge made with GITHUB_TOKEN doesn't fire push workflows, so start the
-      # docs publish here. pages.yml skips on its own while the repo is private.
+      # release and the docs publish here. pages.yml skips on its own while the repo is private.
+      - name: Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run release.yml --repo "${{ github.repository }}" --ref main
       - name: Publish docs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
