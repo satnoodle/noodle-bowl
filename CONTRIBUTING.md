@@ -24,15 +24,57 @@ Your skill gets its own page on the docs site automatically, built from its `SKI
 - Instructions go in `instructions/` as a single drop-in Markdown file, with a one-line comment at the top saying where to put it.
 - Workflows go in `workflows/`, must run with only the built-in `GITHUB_TOKEN`, and get a row in `workflows/README.md`.
 
+## Quality gate
+
+CI runs [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) Tier 1 on every skill in every PR. It's free and needs no API key. A PR can't merge if any skill:
+
+- scores below **80** out of 100 on Tier 1 quality,
+- has any critical or high security finding, or
+- doesn't pass Tier 1 for another reason.
+
+The job summary shows each skill's score and findings, and the full reports are attached to the run. To check a skill before you push:
+
+```bash
+pip install "skillevaluator==1.3.1"
+skillevaluator tier1 skills/<your-skill> --no-llm --min-score 80
+```
+
+The minimum lives in the `skill-eval` job in `.github/workflows/ci.yml`. Change it there and here together.
+
 ## Pull requests
 
 - One skill, instruction or workflow per PR.
-- Label it `skill`, `instructions` or `workflow` so release notes group it.
+- Title it as a [Conventional Commit](https://www.conventionalcommits.org): `type(scope): summary`, for example `feat(skills): add ci-autopsy` or `fix(rule-triage): skip code fences`. CI rejects any other title, and the title becomes the squash commit that decides the next version.
+- Label it `skill`, `instructions` or `workflow` so it's easy to find.
 - CI must be green. Nothing that needs a secret or a paid service.
+
+## Versioning
+
+noodle-bowl follows [Semantic Versioning](https://semver.org). People install it as a plugin and drop its pieces into their own setups, so the version tells them whether an update can change how their agent behaves.
+
+| PR title type | Use it for | Release |
+|---|---|---|
+| `feat` | A new skill, instruction or workflow, or a new option in one | minor |
+| `fix`, `perf`, `revert` | A bug fix, or a wording fix that keeps the same behaviour and triggers | patch |
+| `feat!`, `fix!` (any type with `!`) | A breaking change, see below | major |
+| `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `style` | Anything that doesn't change what users install | none |
+
+### What counts as breaking
+
+Mark the title with `!` (or add a `BREAKING CHANGE:` line to the PR description) when an update could stop something that works for someone today:
+
+- **Skills:** renaming or removing a skill, removing or renaming a helper script or its flags, or changing a `description` so the skill stops loading for requests it used to handle.
+- **Instructions:** removing a rules file, or changing a rule so an agent following it does the opposite of before.
+- **Workflows:** removing a template, renaming its jobs (people pin them as required checks), or needing new permissions, inputs or a secret.
+- **Install:** changing the plugin or marketplace name, or the folder layout that `npx skills add` and `/plugin install` read.
+
+Adding a skill, tightening a description so it triggers on more of the right requests, and rewording without changing behaviour are not breaking.
+
+While the version is below `1.0.0`, a breaking change bumps the minor number (`0.4.2` to `0.5.0`), as SemVer allows. To go to `1.0.0`, add `Release-As: 1.0.0` on its own line in the PR description of the merge that should ship it.
 
 ## Releases
 
-Maintainers bump `version` in `.claude-plugin/marketplace.json`, move `Unreleased` notes under a new `## [x.y.z] - date` heading, merge, then push the tag `vx.y.z`. The release workflow refuses a tag that doesn't match.
+Releases are automatic. Don't change `version` in `.claude-plugin/marketplace.json` or add release headings to `CHANGELOG.md`; CI refuses both. On every merge to `main` the release workflow reads the PR titles merged since the last tag, works out the next version, moves the `Unreleased` notes under it (or writes notes from the PR titles if there are none), updates the plugin catalog, then tags `vX.Y.Z` and publishes the GitHub release. Merges with only `docs`, `chore` and similar types don't release.
 
 ## License
 

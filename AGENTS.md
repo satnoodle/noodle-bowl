@@ -2,6 +2,8 @@
 
 Rules for coding agents working **on this repo**. For a rules file to drop into *your* repo, see [`instructions/AGENTS.md`](instructions/AGENTS.md).
 
+This file is the single source of truth for Claude Code, Codex and GitHub Copilot. `CLAUDE.md` imports it, and `.github/copilot-instructions.md` is generated from it. Edit only this file, then run `python scripts/sync_agent_files.py`. CI fails if they drift.
+
 ## What this repo is
 
 Public, copy-paste agent ingredients: Claude **skills** (`skills/`), drop-in **instructions** (`instructions/`) and GitHub **workflows** (`workflows/`). Everything here must be useful to a stranger and safe to publish.
@@ -11,12 +13,14 @@ Public, copy-paste agent ingredients: Claude **skills** (`skills/`), drop-in **i
 | Path | What it is |
 |---|---|
 | `skills/<name>/SKILL.md` | One skill per folder. Helpers live in `skills/<name>/scripts/`. |
-| `tests/<name>/` | Tests for a skill's helpers, kept outside the skill so installs stay lean. |
+| `tests/<name>/` | Tests for a skill's helpers, kept outside the skill so installs stay lean. `tests/release/` and `tests/sync-agent-files/` test the scripts of the same name. |
 | `template/SKILL.md` | Start new skills from this. |
 | `instructions/` | Drop-in rules files for other repos. |
 | `workflows/` | Copy-paste GitHub Actions templates. `.github/workflows/` runs this repo's own CI. |
 | `scripts/validate.py` | Checks skill spec, plugin catalog, changelog and README index. |
 | `scripts/build_index.py` | Regenerates the README skills table. |
+| `scripts/sync_agent_files.py` | Regenerates `.github/copilot-instructions.md` from this file and checks that `CLAUDE.md` imports it. |
+| `scripts/release.py` | Conventional Commit title check, next-version calculation and changelog cut, used by CI and `release.yml`. |
 | `.claude-plugin/marketplace.json` | Plugin catalog, so people can install with `/plugin`. |
 | `site/` | The docs site (Astro Starlight), published to GitHub Pages. |
 | `scripts/build_docs.py` | Generates the site's skill, instruction, workflow, changelog and contributing pages from the repo. |
@@ -35,6 +39,15 @@ python scripts/build_index.py
 
 Add a line under `## [Unreleased]` in `CHANGELOG.md`.
 
+## Versioning and releases
+
+Semantic Versioning, enforced in CI and driven by Conventional Commit PR titles. Git tags are the source of truth; `scripts/release.py` keeps `.claude-plugin/marketplace.json` and `CHANGELOG.md` in step with them.
+
+- Title every PR `type(scope): summary`. `feat` is a minor release, `fix`/`perf`/`revert` a patch, `docs`/`refactor`/`test`/`build`/`ci`/`chore`/`style` no release. CI job `conventions` rejects other titles.
+- Add `!` after the type for a breaking change: renaming or removing a skill, helper script or flag; changing a skill `description` so it stops triggering for requests it used to handle; removing an instruction file or reversing a rule; removing a workflow template, renaming its jobs or needing new permissions or secrets; renaming the plugin or changing the install layout. Below `1.0.0` breaking bumps minor. Full rules: [CONTRIBUTING.md](CONTRIBUTING.md#versioning).
+- Never bump `version` or add a release heading by hand; CI refuses it. `release.yml` does both after each merge, tags `vX.Y.Z` and publishes the GitHub release. Auto-merge starts it, because a GITHUB_TOKEN merge doesn't fire push workflows.
+- The release workflow pushes its `chore(release)` commit straight to `main`. If branch protection is turned on later, let `github-actions[bot]` push or the release step fails.
+
 ## Docs site
 
 The site at https://satnoodle.github.io/noodle-bowl/ is built from this repo, so never hand-write a page that a source file already covers.
@@ -49,7 +62,7 @@ The site at https://satnoodle.github.io/noodle-bowl/ is built from this repo, so
 
 ## CI and merging
 
-- CI validates skills, checks the synced design tokens, runs the helper tests, lints shell scripts with shellcheck, checks links, and builds the docs site.
+- CI checks the PR title and versions, validates skills, checks the synced design tokens, runs the helper tests, lints shell scripts with shellcheck, checks links, builds the docs site, and runs the NVIDIA SkillEvaluator Tier 1 quality gate (minimum score and rules in [CONTRIBUTING.md](CONTRIBUTING.md#quality-gate)).
 - The owner's PRs squash-merge automatically once every check passes. Add the `hold` label to keep one open.
 - Never skip, disable or delete a check or test to get green.
 

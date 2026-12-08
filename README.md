@@ -65,7 +65,7 @@ site/                       the docs site, generated from the repo on every buil
 ## Guardrails
 
 - Every skill is checked on each PR against the [Agent Skills format](https://agentskills.io/specification) plus house rules: a clear "Use when" trigger, `When to use` / `When not to use` sections, under 500 lines, no dead links.
-- [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) Tier 1 also scores each skill for quality and security. It is advisory: results land in the job summary and never block a merge.
+- [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) Tier 1 also scores each skill for quality and security. A skill below the [minimum score](CONTRIBUTING.md#quality-gate), or with any critical or high finding, blocks the merge.
 - Auto-merge only fires for PRs **opened by the repo owner from a branch in the same repo**, after every check passes. Forks never auto-merge.
 - Label a PR `hold` to stop auto-merge.
 
