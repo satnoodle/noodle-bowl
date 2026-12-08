@@ -111,9 +111,49 @@ jobs:
           path: site/dist/
           retention-days: 7
 
+  skill-eval:
+    # NVIDIA SkillEvaluator Tier 1: static validation, security and quality scores.
+    # Keyless and free. Blocks the merge if any skill fails; the minimum score is
+    # set here and documented in CONTRIBUTING.md#quality-gate.
+    # https://docs.nvidia.com/skills/skillevaluator/
+    name: SkillEvaluator Tier 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MIN_SCORE: "80"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install SkillEvaluator
+        run: pip install "skillevaluator==1.3.1"
+      # Each skill is scored even if an earlier one fails, so the summary shows all of them.
+      # The gate below decides pass or fail.
+      - name: Evaluate each skill
+        run: |
+          for dir in skills/*/; do
+            name=$(basename "$dir")
+            echo "::group::$name"
+            skillevaluator tier1 "$dir" --no-llm --min-score "$MIN_SCORE" \
+              -r cli,json,markdown,html -o "reports/$name" || true
+            echo "::endgroup::"
+          done
+      - name: Gate on score and findings, and write the job summary
+        run: |
+          set -o pipefail
+          python scripts/skill_eval_summary.py reports --min-score "$MIN_SCORE" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload HTML and JSON reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skillevaluator-tier1
+          path: reports/
+          retention-days: 14
+
   automerge:
     name: Auto-merge own PRs on green
-    needs: [conventions, validate, plugin, shellcheck, links, docs]
+    needs: [conventions, validate, plugin, shellcheck, links, docs, skill-eval]
     if: >-
       github.event_name == 'pull_request' &&
       github.event.pull_request.draft == false &&

@@ -9,6 +9,9 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+### Changed
+- The NVIDIA SkillEvaluator Tier 1 check now blocks merges: every skill must score at least 80 and have no critical or high findings. See [Quality gate](CONTRIBUTING.md#quality-gate).
+
 ## [0.1.0] - 2026-12-08
 
 ### Added

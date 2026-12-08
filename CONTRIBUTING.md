@@ -24,6 +24,23 @@ Your skill gets its own page on the docs site automatically, built from its `SKI
 - Instructions go in `instructions/` as a single drop-in Markdown file, with a one-line comment at the top saying where to put it.
 - Workflows go in `workflows/`, must run with only the built-in `GITHUB_TOKEN`, and get a row in `workflows/README.md`.
 
+## Quality gate
+
+CI runs [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) Tier 1 on every skill in every PR. It's free and needs no API key. A PR can't merge if any skill:
+
+- scores below **80** out of 100 on Tier 1 quality,
+- has any critical or high security finding, or
+- doesn't pass Tier 1 for another reason.
+
+The job summary shows each skill's score and findings, and the full reports are attached to the run. To check a skill before you push:
+
+```bash
+pip install "skillevaluator==1.3.1"
+skillevaluator tier1 skills/<your-skill> --no-llm --min-score 80
+```
+
+The minimum lives in the `skill-eval` job in `.github/workflows/ci.yml`. Change it there and here together.
+
 ## Pull requests
 
 - One skill, instruction or workflow per PR.
