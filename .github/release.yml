@@ -1,0 +1,11 @@
+# Groups for auto-generated release notes.
+changelog:
+  categories:
+    - title: New skills
+      labels: [skill]
+    - title: Instructions
+      labels: [instructions]
+    - title: Workflows
+      labels: [workflow]
+    - title: Other changes
+      labels: ["*"]

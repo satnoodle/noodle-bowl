@@ -1,0 +1,19 @@
+# AGENTS.md starter
+
+A drop-in rules file for coding agents. Copy it into your repo as `AGENTS.md` (or `CLAUDE.md`) and edit to taste.
+
+## How we work
+- Small PRs (under ~400 lines), one idea per PR. Branch names: `idea/<slug>`, `fix/<slug>`.
+- Every PR description says: the problem, what changed, how to try it.
+- CI must be green. Never skip, disable or delete a test to get there.
+- Never push to the default branch. Never force-push a branch someone else opened.
+
+## Quality bar
+- README first: if it can't be explained in 3 lines, it isn't ready.
+- Every skill has `name` and `description` frontmatter, and the description says *when* to use it.
+- Prefer zero-dependency, copy-paste-able files.
+
+## Safety
+- Never commit secrets, tokens or `.env` files.
+- Never post publicly (social media, issues or comments on other people's repos) without a human approving the draft.
+- Only auto-merge PRs in your own repos, from branches in the same repo.

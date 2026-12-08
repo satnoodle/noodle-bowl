@@ -1,0 +1,44 @@
+---
+name: rule-triage
+description: Shrink a bloated CLAUDE.md or AGENTS.md by sorting every rule into enforce (move it to a hook, linter or CI check), keep (with a one-line reason) or cut (duplicate, dead path, vague). Use when an agent keeps ignoring rules, the rules file keeps growing, or someone asks to clean up, audit or trim their CLAUDE.md or AGENTS.md.
+---
+
+# rule-triage ✂️
+
+Rules files only grow. Old rules stay because nobody remembers why they were added, and the agent forgets prose rules once its context fills up. This skill gives every rule one of three fates:
+
+| Fate | When | What happens |
+|---|---|---|
+| **Enforce** | A tool can check it every time (formatting, "run tests before commit", "never touch this file", "never run that command") | Move it to a formatter, linter, pre-commit hook, CI step or agent hook, then delete the prose |
+| **Keep** | It needs judgment and still matters | Keep it, with a one-line reason (its receipt) |
+| **Cut** | Duplicate, points at a path that no longer exists, or too vague to check | Delete it, or rewrite it so it is concrete |
+
+## Steps
+
+1. **Scan.** Run the helper from the repo root. It reads `CLAUDE.md`, `AGENTS.md` or `.claude/CLAUDE.md` (or a file you pass) and flags each bullet rule:
+   ```bash
+   python skills/rule-triage/scripts/triage.py            # or: triage.py path/to/AGENTS.md --budget 100
+   ```
+   | Flag | Meaning |
+   |---|---|
+   | `DUP` | near-duplicate of an earlier rule |
+   | `DEAD` | names a path that does not exist in the repo |
+   | `VAGUE` | nothing an agent could check ("write clean code") |
+   | `ENFORCE` | a tool could enforce it, with a suggestion of which |
+   | `WHY` | a never/always rule with no reason attached |
+
+   The flags are hints, not verdicts. Read every rule yourself, flagged or not.
+2. **Decide each rule's fate** and show the user a table: line, rule, fate, and one line of reasoning. For `WHY` rules, check `git log -S "<rule text>" -- CLAUDE.md` for the commit that added it; if you still can't find a reason, ask the user instead of guessing.
+3. **Enforce.** For each rule marked Enforce, propose the smallest mechanical replacement in the tool the repo already uses:
+   - formatting or style: the existing formatter or linter config
+   - "before commit" or "tests must pass": a pre-commit hook or CI step
+   - "never edit X" or "never run Y": an agent hook that blocks the tool call (for Claude Code, a `PreToolUse` hook in `.claude/settings.json`)
+   Only delete the prose once the replacement exists and passes.
+4. **Rewrite the file.** Keep rules grouped under their existing headings, add the receipt inline (`because ...`), and stay under the line budget (150 by default). Put the old file's line count and the new one in your summary.
+5. **Re-run the helper** on the new file. Only `ENFORCE` flags for rules you deliberately kept as prose should remain.
+
+## Rules
+
+- Never delete a rule the user marked as important, even if flagged. Ask.
+- Never add a hook or CI step that needs a secret or a paid service without asking.
+- Make the change as a PR or a diff the user reviews, not a silent rewrite.

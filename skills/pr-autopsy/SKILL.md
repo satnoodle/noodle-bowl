@@ -1,0 +1,47 @@
+---
+name: pr-autopsy
+description: Diagnose a failed GitHub Actions run on a pull request, name the root cause in one sentence, and push or propose the smallest fix. Use when a PR's CI is red, a user pastes a failed run link, or asks "why did CI fail?".
+---
+
+# pr-autopsy 🩻
+
+Red build → one-sentence cause → smallest fix. No guessing, no "flaky" without proof.
+
+## Inputs
+
+Any one of: a PR URL/number, an Actions run URL/id, or "the current branch". Requires the `gh` CLI signed in.
+
+## Steps
+
+1. **Collect the evidence.** Run the helper, which finds the latest failed run and prints only the failing steps' log tail plus error lines:
+   ```bash
+   bash scripts/autopsy.sh <owner/repo> <pr-number | run-id>
+   ```
+   If the helper isn't available, use `gh run list --branch <head>` then `gh run view <id> --log-failed`.
+2. **Find the first real error.** Later errors are usually fallout. Look for the earliest of: assertion failure, compiler/type error, missing module, non-zero exit with a message, timeout, out-of-memory.
+3. **Classify** it as one of:
+   | Class | Signal |
+   |---|---|
+   | `code` | test/type/lint error pointing at a file in the diff |
+   | `deps` | resolver error, missing package, lockfile drift |
+   | `env` | missing secret/variable, wrong runtime version, permissions |
+   | `infra` | runner lost, network/registry 5xx, quota |
+   | `flaky` | only if the same job passed on the same commit, or on a re-run |
+4. **Check it's this PR's.** Compare with the latest run on the base branch. If base is red with the same error, say so: the fix belongs elsewhere.
+5. **Write the verdict** in exactly this shape:
+   ```
+   🩻 Cause (<class>): <one sentence naming the file/line or setting>
+   Evidence: <the 1–3 log lines that prove it>
+   Fix: <the smallest change, as a diff or a setting to flip>
+   Confidence: high | medium | low
+   ```
+6. **Act on confidence.**
+   - `high` and class `code` or `deps`: reproduce locally if possible, apply the fix on the PR branch, run the failing check, push.
+   - Anything else: post the verdict to the user (not as a PR comment unless asked) and stop.
+
+## Never
+
+- Skip, disable, quarantine or delete a test to go green.
+- Push an empty commit or close/reopen a PR to re-trigger CI.
+- Re-run a job more than once to "check for flakes".
+- Push to a branch you don't own or to a fork's branch.
