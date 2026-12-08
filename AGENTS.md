@@ -1,0 +1,44 @@
+# AGENTS.md: noodle-bowl
+
+Rules for coding agents working **on this repo**. For a rules file to drop into *your* repo, see [`instructions/AGENTS.md`](instructions/AGENTS.md).
+
+## What this repo is
+
+Public, copy-paste agent ingredients: Claude **skills** (`skills/`), drop-in **instructions** (`instructions/`) and GitHub **workflows** (`workflows/`). Everything here must be useful to a stranger and safe to publish.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `skills/<name>/SKILL.md` | One skill per folder. Helpers live in `skills/<name>/scripts/`. |
+| `tests/<name>/` | Tests for a skill's helpers, kept outside the skill so installs stay lean. |
+| `template/SKILL.md` | Start new skills from this. |
+| `instructions/` | Drop-in rules files for other repos. |
+| `workflows/` | Copy-paste GitHub Actions templates. `.github/workflows/` runs this repo's own CI. |
+| `scripts/validate.py` | Checks skill spec, plugin catalog, changelog and README index. |
+| `scripts/build_index.py` | Regenerates the README skills table. |
+| `.claude-plugin/marketplace.json` | Plugin catalog, so people can install with `/plugin`. |
+
+## Adding or changing a skill
+
+Follow [CONTRIBUTING.md](CONTRIBUTING.md). In short: copy the template, make `name` match the folder, write a `description` that says what it does and when to use it, add tests under `tests/<name>/`, then run:
+
+```bash
+python scripts/validate.py
+python scripts/build_index.py
+```
+
+Add a line under `## [Unreleased]` in `CHANGELOG.md`.
+
+## CI and merging
+
+- CI validates skills, runs the helper tests, lints shell scripts with shellcheck, and checks links.
+- The owner's PRs squash-merge automatically once every check passes. Add the `hold` label to keep one open.
+- Never skip, disable or delete a check or test to get green.
+
+## Public-safe only
+
+- No internal notes, roadmaps, scores, backlog files, private links or personal workflow details.
+- Skills marked `metadata.internal` are rejected by CI. Don't remove that check.
+- Workflows must run on the built-in `GITHUB_TOKEN` alone. No secrets, no paid services.
+- Never commit secrets or `.env` files.
