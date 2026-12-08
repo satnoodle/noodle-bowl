@@ -10,6 +10,7 @@ change is a patch; renaming or removing a skill is a major bump.
 ## [Unreleased]
 
 ### Added
+- Docs theme built on the shared satnoodle design tokens, with `DESIGN.md` and a CI check that keeps the synced token file untouched. No visual change.
 - `AGENTS.md` with repo rules for coding agents, and a thin `CLAUDE.md` that imports it.
 - Docs site built with Astro Starlight: a page for every skill, instruction and workflow generated from the repo, plus install, changelog and contributing pages, search, and light and dark themes. CI builds and link-checks it on every PR, and each merge to `main` publishes it to GitHub Pages.
 - Advisory CI job that runs NVIDIA SkillEvaluator Tier 1 (static, security and quality checks, no API key) on every skill and posts scores in the job summary.

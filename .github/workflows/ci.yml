@@ -20,6 +20,8 @@ jobs:
           python-version: "3.12"
       - name: Check skills, plugin catalog, changelog and README index
         run: python scripts/validate.py
+      - name: Check synced design tokens
+        run: python scripts/check_tokens.py site/src/styles/noodle-tokens.css
       - name: Test skill helpers
         run: |
           for t in tests/*/; do

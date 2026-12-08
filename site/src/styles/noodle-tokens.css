@@ -1,0 +1,96 @@
+/* noodle-tokens v1.0.0 · synced from satnoodle/noodle-design · do not edit here.
+   Change tokens/noodle-tokens.css in noodle-design, then run its scripts/sync.py.
+   sha256:743633e07540aad31e213430f2b0cc284498e924d4210e5ce0880fcdb7a66476 */
+/* noodle design tokens: the satnoodle sticker look in one file.
+   Source of truth: tokens/noodle-tokens.css in satnoodle/noodle-design.
+   Light is the default. Dark follows the OS, and an explicit
+   data-theme="light" or data-theme="dark" on <html> wins over the OS. */
+
+:root {
+	/* Palette: raw colours. Same in both themes. */
+	--nd-cream: #fff4e0;
+	--nd-espresso: #1a1410;
+	--nd-roast: #2a211b;
+	--nd-white: #ffffff;
+	--nd-yellow: #ffc93c;
+	--nd-pink: #ff8fb1;
+	--nd-green: #7bc67e;
+	--nd-red: #ff4b2b;
+	--nd-yolk: #ff9f1c;
+	--nd-chopstick: #c97b3a;
+	--nd-on-tone-muted: #3b302a;
+
+	/* Ink on a coloured sticker is always espresso, in both themes. */
+	--nd-fixed-ink: var(--nd-espresso);
+
+	/* Theme roles: light */
+	--nd-paper: var(--nd-cream);
+	--nd-surface: var(--nd-white);
+	--nd-ink: var(--nd-espresso);
+	--nd-muted: #5c5048;
+
+	/* Typography */
+	--nd-font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--nd-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	--nd-weight-bold: 700;
+	--nd-weight-heavy: 800;
+	--nd-weight-black: 900;
+	--nd-tracking-tight: -0.02em;
+	--nd-tracking-tighter: -0.03em;
+	--nd-tracking-display: -0.035em;
+
+	/* Lines */
+	--nd-line: 3px;
+	--nd-line-thin: 2px;
+	--nd-border: var(--nd-line) solid var(--nd-ink);
+	--nd-border-thin: var(--nd-line-thin) solid var(--nd-ink);
+
+	/* Radii */
+	--nd-radius-xs: 6px;
+	--nd-radius-sm: 10px;
+	--nd-radius-md: 14px;
+	--nd-radius-lg: 18px;
+	--nd-radius-xl: 20px;
+	--nd-radius-2xl: 32px;
+	--nd-radius-pill: 999px;
+
+	/* Hard offset shadows, named by offset in px. No blur, ever. */
+	--nd-shadow-2: 2px 2px 0 var(--nd-ink);
+	--nd-shadow-3: 3px 3px 0 var(--nd-ink);
+	--nd-shadow-4: 4px 4px 0 var(--nd-ink);
+	--nd-shadow-5: 5px 5px 0 var(--nd-ink);
+	--nd-shadow-6: 6px 6px 0 var(--nd-ink);
+	--nd-shadow-7: 7px 7px 0 var(--nd-ink);
+	--nd-shadow-8: 8px 8px 0 var(--nd-ink);
+	--nd-shadow-10: 10px 10px 0 var(--nd-ink);
+
+	/* Paper: the dot grid behind every page */
+	--nd-dot-size: 1.2px;
+	--nd-dot-gap: 22px;
+
+	/* Motion */
+	--nd-dur-press: 0.15s;
+	--nd-dur-hover: 0.2s;
+	--nd-dur-logo: 0.3s;
+	--nd-tilt-sm: 1deg;
+	--nd-tilt-md: 2deg;
+
+	/* Layout */
+	--nd-max: 1120px;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		--nd-paper: var(--nd-espresso);
+		--nd-surface: var(--nd-roast);
+		--nd-ink: var(--nd-cream);
+		--nd-muted: #cbbfb2;
+	}
+}
+
+:root[data-theme='dark'] {
+	--nd-paper: var(--nd-espresso);
+	--nd-surface: var(--nd-roast);
+	--nd-ink: var(--nd-cream);
+	--nd-muted: #cbbfb2;
+}

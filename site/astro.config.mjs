@@ -22,7 +22,7 @@ export default defineConfig({
 			favicon: '/favicon.svg',
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/satnoodle/noodle-bowl' }],
 			editLink: { baseUrl: 'https://github.com/satnoodle/noodle-bowl/edit/main/site/' },
-			customCss: ['./src/styles/noodle.css'],
+			customCss: ['./src/styles/noodle-tokens.css', './src/styles/noodle.css'],
 			components: {
 				Hero: './src/components/Hero.astro',
 				Footer: './src/components/Footer.astro',
@@ -32,7 +32,7 @@ export default defineConfig({
 				styleOverrides: {
 					borderRadius: '14px',
 					borderWidth: '3px',
-					borderColor: 'var(--nb-ink)',
+					borderColor: 'var(--nd-ink)',
 					codeFontFamily: 'var(--sl-font-mono)',
 					uiFontFamily: 'var(--sl-font)',
 					frames: { shadowColor: 'transparent' },
