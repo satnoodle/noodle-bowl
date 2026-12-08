@@ -9,6 +9,8 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-08
+
 ### Fixed
 - rule-triage reads `AGENTS.md` before `CLAUDE.md`, so a one-line `@AGENTS.md` import no longer hides the real rules, and it also finds `.github/copilot-instructions.md`. Its hook advice covers Codex and Copilot too.
 
