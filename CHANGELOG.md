@@ -9,6 +9,8 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
 ### Added
 - Install steps for OpenAI Codex and GitHub Copilot: the same plugin catalog installs with `codex plugin add` and `copilot plugin install`, plus `gh skill install` and per-agent folder paths.
 - A "Works with" docs page with a compatibility matrix for Claude Code, Codex and Copilot, and its limits.
