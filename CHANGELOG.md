@@ -21,6 +21,7 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 - `AGENTS.md` with repo rules for coding agents, and a thin `CLAUDE.md` that imports it.
 - Docs site built with Astro Starlight: a page for every skill, instruction and workflow generated from the repo, plus install, changelog and contributing pages, search, and light and dark themes. CI builds and link-checks it on every PR, and each merge to `main` publishes it to GitHub Pages.
 - Advisory CI job that runs NVIDIA SkillEvaluator Tier 1 (static, security and quality checks, no API key) on every skill and posts scores in the job summary.
+- `.github/copilot-instructions.md`, generated from `AGENTS.md` by `scripts/sync_agent_files.py`, so Copilot Chat in every IDE follows the same repo rules as Claude Code and Codex. CI fails if it drifts.
 - Enforced Semantic Versioning: pull request titles must follow Conventional Commits, and each merge to `main` works out the next version, updates the plugin catalog and this changelog, tags the release and publishes it on GitHub.
 
 ### Changed
