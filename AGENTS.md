@@ -59,7 +59,7 @@ The site at https://satnoodle.github.io/noodle-bowl/ is built from this repo, so
 
 ## CI and merging
 
-- CI checks the PR title and versions, validates skills, runs the helper tests, lints shell scripts with shellcheck, checks links, and builds the docs site.
+- CI checks the PR title and versions, validates skills, runs the helper tests, lints shell scripts with shellcheck, checks links, builds the docs site, and runs the NVIDIA SkillEvaluator Tier 1 quality gate (minimum score and rules in [CONTRIBUTING.md](CONTRIBUTING.md#quality-gate)).
 - The owner's PRs squash-merge automatically once every check passes. Add the `hold` label to keep one open.
 - Never skip, disable or delete a check or test to get green.
 
