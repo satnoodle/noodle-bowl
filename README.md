@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/satnoodle/noodle-bowl/actions/workflows/ci.yml/badge.svg)](https://github.com/satnoodle/noodle-bowl/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-orange)
 
-**A bowl of agent ingredients.** Three kinds, each as important as the others: **skills** that teach Claude new tricks, **instructions** that keep agents on your house rules, and **factories**: GitHub workflows that test, merge and release your work on autopilot.
+**A bowl of agent ingredients.** Three kinds, each as important as the others: **skills** that teach Claude new tricks, **instructions** that keep agents on your house rules, and **workflows**: GitHub Actions that test, merge and release your work on autopilot.
 
 Every piece is a single folder you can copy into your own setup. Browse them all on the [docs site](https://satnoodle.github.io/noodle-bowl/).
 
@@ -43,7 +43,7 @@ cp -r noodle-bowl/skills/* ~/.claude/skills/
 |---|---|
 | [`instructions/AGENTS.md`](instructions/AGENTS.md) | A drop-in `AGENTS.md` starter: PR size, CI and safety rules for coding agents. |
 
-## Factories
+## Workflows
 
 | Path | What it is |
 |---|---|

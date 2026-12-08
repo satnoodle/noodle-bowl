@@ -23,7 +23,7 @@ DOCS = SITE / "src" / "content" / "docs"
 DATA = SITE / "src" / "generated"
 # Must match `base` in site/astro.config.mjs. Markdown links aren't rebased by Astro.
 BASE = "/" + os.environ.get("DOCS_BASE", "/noodle-bowl").strip("/")
-GENERATED_DIRS = ("skills", "instructions", "factories")
+GENERATED_DIRS = ("skills", "instructions", "workflows")
 GENERATED_FILES = ("changelog.md", "contributing.md")
 
 LINK = re.compile(r"(\]\()([^)\s]+)(\))")
@@ -34,8 +34,8 @@ SITE_PAGES = {
     "CONTRIBUTING.md": "/contributing/",
     "CHANGELOG.md": "/changelog/",
     "README.md": "/",
-    "workflows/": "/factories/",
-    "workflows/README.md": "/factories/",
+    "workflows/": "/workflows/",
+    "workflows/README.md": "/workflows/",
 }
 
 
@@ -93,7 +93,7 @@ def site_page_for(rel):
         return f"/instructions/{slug(m.group(1))}/"
     m = re.match(r"^workflows/([^/]+)\.ya?ml$", rel)
     if m:
-        return f"/factories/{slug(m.group(1))}/"
+        return f"/workflows/{slug(m.group(1))}/"
     return None
 
 
@@ -231,7 +231,7 @@ curl -fsSL {i["raw"]} -o AGENTS.md
     return fm + "\n" + header + i["body"].lstrip()
 
 
-# ------------------------------------------------------------- factories
+# ------------------------------------------------------------- workflows
 
 def workflow_rows():
     """`| `file.yml` | what it does |` rows from workflows/README.md."""
@@ -243,7 +243,7 @@ def workflow_rows():
     return rows
 
 
-def factory_pages():
+def workflow_pages():
     rows = workflow_rows()
     out = []
     for path in sorted((ROOT / "workflows").glob("*.y*ml")):
@@ -256,7 +256,7 @@ def factory_pages():
             "title": name.group(1).strip().strip("\"'") if name else path.stem,
             "what": rows.get(path.name, "").replace("`", ""),
             "events": events,
-            "href": f"/factories/{slug(path.stem)}/",
+            "href": f"/workflows/{slug(path.stem)}/",
             "slug": slug(path.stem),
             "raw": f"https://raw.githubusercontent.com/satnoodle/noodle-bowl/main/workflows/{path.name}",
             "edit": f"{REPO}/edit/main/workflows/{path.name}",
@@ -265,7 +265,7 @@ def factory_pages():
     return out
 
 
-def render_factory(f):
+def render_workflow(f):
     chips = "".join(f'<span class="nb-chip">on: {html.escape(e)}</span>' for e in f["events"])
     fence = "````" if "```" in f["yaml"] else "```"
     body = f"""<div class="nb-skill-head" data-pagefind-ignore>
@@ -288,7 +288,7 @@ curl -fsSL {f["raw"]} -o .github/workflows/{f["file"]}
 {fence}
 """
     fm = frontmatter(title=f["title"], description=f["what"] or f["title"], editUrl=f["edit"],
-                     sidebar={"label": f'🏭 {f["file"]}'})
+                     sidebar={"label": f'⚙️ {f["file"]}'})
     return fm + "\n" + body
 
 
@@ -313,7 +313,7 @@ def version():
 
 
 def main():
-    skills, instructions, factories = skill_pages(), instruction_pages(), factory_pages()
+    skills, instructions, workflows = skill_pages(), instruction_pages(), workflow_pages()
 
     for d in GENERATED_DIRS:
         clean_dir(DOCS / d)
@@ -323,8 +323,8 @@ def main():
         (DOCS / "skills" / f'{s["name"]}.md').write_text(render_skill(s), encoding="utf-8")
     for i in instructions:
         (DOCS / "instructions" / f'{i["slug"]}.md').write_text(render_instruction(i), encoding="utf-8")
-    for f in factories:
-        (DOCS / "factories" / f'{f["slug"]}.md').write_text(render_factory(f), encoding="utf-8")
+    for f in workflows:
+        (DOCS / "workflows" / f'{f["slug"]}.md').write_text(render_workflow(f), encoding="utf-8")
 
     (DOCS / "changelog.md").write_text(
         repo_doc("CHANGELOG.md", "Changelog", "Every release of noodle-bowl, newest first."), encoding="utf-8")
@@ -338,12 +338,12 @@ def main():
         "repo": REPO,
         "skills": strip(skills, "body"),
         "instructions": strip(instructions, "body"),
-        "factories": strip(factories, "yaml"),
+        "workflows": strip(workflows, "yaml"),
     }
     (DATA / "catalog.json").write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     print(f"docs: {len(skills)} skills, {len(instructions)} instructions, "
-          f"{len(factories)} factories, v{catalog['version']}")
+          f"{len(workflows)} workflows, v{catalog['version']}")
     return 0
 
 

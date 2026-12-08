@@ -34,13 +34,13 @@ git clone https://github.com/satnoodle/noodle-bowl
 cp -r noodle-bowl/skills/* ~/.claude/skills/
 ```
 
-## Instructions and factories
+## Instructions and workflows
 
 These aren't installed, they're copied. Each page has a one-line `curl` that drops the file where it belongs:
 
 - [Instructions](/noodle-bowl/instructions/) go in your repo root as `AGENTS.md` or `CLAUDE.md`.
-- [Factories](/noodle-bowl/factories/) go in `.github/workflows/`.
+- [Workflows](/noodle-bowl/workflows/) go in `.github/workflows/`.
 
 <Aside type="tip" title="Nothing to configure">
-Every factory runs on the built-in `GITHUB_TOKEN`. No secrets, no paid services.
+Every workflow runs on the built-in `GITHUB_TOKEN`. No secrets, no paid services.
 </Aside>
