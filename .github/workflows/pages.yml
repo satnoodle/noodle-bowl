@@ -1,0 +1,70 @@
+name: Publish docs
+
+# Rebuilds the docs site from the repo and publishes it to GitHub Pages on
+# every merge to main that touches its sources. ci.yml has already built and
+# validated the same pages on the pull request.
+#
+# One-time setup: the repo must be public (or on a plan with private Pages)
+# and Settings > Pages > Source must be "GitHub Actions". Until the repo is
+# public this workflow skips instead of failing.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skills/**"
+      - "instructions/**"
+      - "workflows/**"
+      - "site/**"
+      - "scripts/**"
+      - "CHANGELOG.md"
+      - "CONTRIBUTING.md"
+      - ".claude-plugin/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build docs site
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: site/.nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - uses: actions/configure-pages@v5
+      - name: Install
+        working-directory: site
+        run: npm ci
+      - name: Generate, build and validate
+        working-directory: site
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

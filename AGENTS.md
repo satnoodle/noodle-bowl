@@ -18,6 +18,9 @@ Public, copy-paste agent ingredients: Claude **skills** (`skills/`), drop-in **i
 | `scripts/validate.py` | Checks skill spec, plugin catalog, changelog and README index. |
 | `scripts/build_index.py` | Regenerates the README skills table. |
 | `.claude-plugin/marketplace.json` | Plugin catalog, so people can install with `/plugin`. |
+| `site/` | The docs site (Astro Starlight), published to GitHub Pages. |
+| `scripts/build_docs.py` | Generates the site's skill, instruction, factory, changelog and contributing pages from the repo. |
+| `scripts/check_docs.py` | Checks the built site: every page exists, search is indexed, nothing private leaked. |
 
 ## Adding or changing a skill
 
@@ -30,9 +33,20 @@ python scripts/build_index.py
 
 Add a line under `## [Unreleased]` in `CHANGELOG.md`.
 
+## Docs site
+
+The site at https://satnoodle.github.io/noodle-bowl/ is built from this repo, so never hand-write a page that a source file already covers.
+
+- Skill, instruction, factory, changelog and contributing pages are generated into `site/src/content/docs/` by `scripts/build_docs.py`. Those paths are gitignored. Change the source (`SKILL.md`, `instructions/*.md`, `workflows/*.yml` plus its row in `workflows/README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`), not the output.
+- Hand-written pages are the `.mdx` files in `site/src/content/docs/`. Components live in `site/src/components/`, the theme in `site/src/styles/noodle.css`.
+- Links between site pages start with `/noodle-bowl/`. The build fails on a broken internal link or anchor.
+- Preview locally: `cd site && npm ci && npm run dev`. Check like CI: `npm run build`.
+- `ci.yml` builds and validates the site on every PR (job `docs`, which auto-merge waits for). `pages.yml` publishes it on each merge to `main`. It skips while the repo is private.
+- The site follows the same public-safe rules as everything else here.
+
 ## CI and merging
 
-- CI validates skills, runs the helper tests, lints shell scripts with shellcheck, and checks links.
+- CI validates skills, runs the helper tests, lints shell scripts with shellcheck, checks links, and builds the docs site.
 - The owner's PRs squash-merge automatically once every check passes. Add the `hold` label to keep one open.
 - Never skip, disable or delete a check or test to get green.
 

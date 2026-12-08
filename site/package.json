@@ -1,0 +1,17 @@
+{
+  "name": "noodle-bowl-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen": "python3 ../scripts/build_docs.py",
+    "dev": "npm run gen && astro dev",
+    "build": "npm run gen && astro build && python3 ../scripts/check_docs.py",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.2",
+    "astro": "7.4.14",
+    "sharp": "0.35.6",
+    "starlight-links-validator": "0.27.1"
+  }
+}

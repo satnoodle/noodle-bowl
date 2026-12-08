@@ -4,7 +4,7 @@
 
 **A bowl of agent ingredients.** Three kinds, each as important as the others: **skills** that teach Claude new tricks, **instructions** that keep agents on your house rules, and **factories**: GitHub workflows that test, merge and release your work on autopilot.
 
-Every piece is a single folder you can copy into your own setup.
+Every piece is a single folder you can copy into your own setup. Browse them all on the [docs site](https://satnoodle.github.io/noodle-bowl/).
 
 ## Install
 
@@ -59,6 +59,7 @@ instructions/               drop-in agent rules files
 workflows/                  copy-paste GitHub Actions
 .claude-plugin/             plugin catalog for /plugin install
 scripts/validate.py         the checks CI runs on every PR
+site/                       the docs site, generated from the repo on every build
 ```
 
 ## Guardrails
