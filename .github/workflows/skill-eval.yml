@@ -1,0 +1,50 @@
+name: Skill eval (advisory)
+
+# NVIDIA SkillEvaluator Tier 1: static validation, security and quality scores.
+# Needs no model key and costs nothing. Advisory only: it lives outside ci.yml,
+# so auto-merge never waits on it, and a failing skill never blocks a PR.
+# https://docs.nvidia.com/skills/skillevaluator/
+
+on:
+  pull_request:
+    paths: ["skills/**", ".github/workflows/skill-eval.yml", "scripts/skill_eval_summary.py"]
+  push:
+    branches: [main]
+    paths: ["skills/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tier1:
+    name: SkillEvaluator Tier 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install SkillEvaluator
+        run: pip install "skillevaluator==1.3.1"
+      - name: Evaluate each skill
+        run: |
+          for dir in skills/*/; do
+            name=$(basename "$dir")
+            echo "::group::$name"
+            skillevaluator tier1 "$dir" --no-llm -r cli,json,markdown,html -o "reports/$name" \
+              || echo "::warning title=SkillEvaluator::$name did not pass Tier 1 (advisory)"
+            echo "::endgroup::"
+          done
+      - name: Job summary
+        if: always()
+        run: python scripts/skill_eval_summary.py reports >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload HTML and JSON reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skillevaluator-tier1
+          path: reports/
+          retention-days: 14
