@@ -2,6 +2,8 @@
 
 Rules for coding agents working **on this repo**. For a rules file to drop into *your* repo, see [`instructions/AGENTS.md`](instructions/AGENTS.md).
 
+This file is the single source of truth for Claude Code, Codex and GitHub Copilot. `CLAUDE.md` imports it, and `.github/copilot-instructions.md` is generated from it. Edit only this file, then run `python scripts/sync_agent_files.py`. CI fails if they drift.
+
 ## What this repo is
 
 Public, copy-paste agent ingredients: Claude **skills** (`skills/`), drop-in **instructions** (`instructions/`) and GitHub **workflows** (`workflows/`). Everything here must be useful to a stranger and safe to publish.
@@ -11,12 +13,13 @@ Public, copy-paste agent ingredients: Claude **skills** (`skills/`), drop-in **i
 | Path | What it is |
 |---|---|
 | `skills/<name>/SKILL.md` | One skill per folder. Helpers live in `skills/<name>/scripts/`. |
-| `tests/<name>/` | Tests for a skill's helpers, kept outside the skill so installs stay lean. `tests/release/` tests `scripts/release.py`. |
+| `tests/<name>/` | Tests for a skill's helpers, kept outside the skill so installs stay lean. `tests/release/` and `tests/sync-agent-files/` test the scripts of the same name. |
 | `template/SKILL.md` | Start new skills from this. |
 | `instructions/` | Drop-in rules files for other repos. |
 | `workflows/` | Copy-paste GitHub Actions templates. `.github/workflows/` runs this repo's own CI. |
 | `scripts/validate.py` | Checks skill spec, plugin catalog, changelog and README index. |
 | `scripts/build_index.py` | Regenerates the README skills table. |
+| `scripts/sync_agent_files.py` | Regenerates `.github/copilot-instructions.md` from this file and checks that `CLAUDE.md` imports it. |
 | `scripts/release.py` | Conventional Commit title check, next-version calculation and changelog cut, used by CI and `release.yml`. |
 | `.claude-plugin/marketplace.json` | Plugin catalog, so people can install with `/plugin`. |
 | `site/` | The docs site (Astro Starlight), published to GitHub Pages. |
