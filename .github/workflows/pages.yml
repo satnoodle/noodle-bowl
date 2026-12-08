@@ -1,7 +1,8 @@
 name: Publish docs
 
 # Rebuilds the docs site from the repo and publishes it to GitHub Pages on
-# every merge to main that touches its sources. ci.yml has already built and
+# every merge to main that touches its sources. Auto-merges use GITHUB_TOKEN,
+# which doesn't fire push events, so ci.yml starts this workflow after merging. ci.yml has already built and
 # validated the same pages on the pull request.
 #
 # One-time setup: the repo must be public (or on a plan with private Pages)
