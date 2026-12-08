@@ -9,6 +9,9 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+### Added
+- Docs theme built on the shared satnoodle design tokens, with `DESIGN.md` and a CI check that keeps the synced token file untouched. No visual change.
+
 ## [0.2.1] - 2026-12-08
 
 ### Fixed
