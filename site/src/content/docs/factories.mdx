@@ -1,0 +1,21 @@
+---
+title: Factories
+description: Copy-paste GitHub Actions that test, merge and release your work.
+---
+
+import CatalogGrid from '../../components/CatalogGrid.astro';
+
+Factories are GitHub Actions workflows. Copy one into `.github/workflows/` and it runs with only the built-in `GITHUB_TOKEN`.
+
+<CatalogGrid kind="factories" />
+
+## Auto-merge rules
+
+`ci.yml` merges a pull request only when all of these hold:
+
+- the PR author is the repo owner,
+- the branch lives in the same repo, never a fork,
+- the PR is not a draft and has no `hold` label,
+- every CI job passed.
+
+No branch protection or paid plan is needed. Add the `hold` label to keep a PR open for review.

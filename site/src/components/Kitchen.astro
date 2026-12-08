@@ -1,0 +1,15 @@
+---
+// The real path from a pull request to a published page. It is a sequence, so it is numbered.
+const steps = [
+	{ t: 'Open a pull request', d: 'Add or change a skill, instruction, workflow or doc.' },
+	{ t: 'CI checks every ingredient', d: 'Skill spec, helper tests, shellcheck, links, and a full build of this site with its links validated.' },
+	{ t: 'Green means merged', d: "The owner's PRs squash-merge on their own once every check passes. Label one hold to keep it open." },
+	{ t: 'The site rebuilds itself', d: 'Each merge to main regenerates every page from the repo and publishes it to GitHub Pages.' },
+];
+---
+
+<ol class="nb-kitchen not-content">
+	{steps.map((s) => (
+		<li><strong>{s.t}</strong><span>{s.d}</span></li>
+	))}
+</ol>

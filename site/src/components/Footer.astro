@@ -1,0 +1,10 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import catalog, { url } from '../lib/catalog';
+---
+
+<Default />
+<p class="nb-footnote">
+	Served from <a href={catalog.repo}>satnoodle/noodle-bowl</a>, v{catalog.version}. Every page here is cooked
+	from the repo on each merge, so it can't go stale. <a href={url('/how-it-is-made/')}>See the kitchen</a>.
+</p>

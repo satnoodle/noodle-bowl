@@ -17,7 +17,7 @@ jobs:
       - id: lychee
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --no-progress --exclude 'github\.com/satnoodle/' --exclude 'img\.shields\.io' '**/*.md'
+          args: --no-progress --exclude 'github\.com/satnoodle/' --exclude 'satnoodle\.github\.io' --exclude 'img\.shields\.io' '**/*.md'
           fail: false
       - name: Open an issue if links broke
         if: steps.lychee.outputs.exit_code != 0

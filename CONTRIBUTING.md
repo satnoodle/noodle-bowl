@@ -17,6 +17,8 @@ Thanks for adding to the bowl. Every piece here is small, copyable and checked b
    ```
 8. Add a line under `## [Unreleased]` in `CHANGELOG.md`.
 
+Your skill gets its own page on the docs site automatically, built from its `SKILL.md`. To preview it, run `npm ci && npm run dev` in `site/`.
+
 ## Add an instruction or workflow
 
 - Instructions go in `instructions/` as a single drop-in Markdown file, with a one-line comment at the top saying where to put it.

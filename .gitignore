@@ -1,2 +1,13 @@
 __pycache__/
 *.pyc
+
+# Docs site: generated from the repo by scripts/build_docs.py on every build
+site/node_modules/
+site/dist/
+site/.astro/
+site/src/generated/
+site/src/content/docs/skills/
+site/src/content/docs/instructions/
+site/src/content/docs/factories/
+site/src/content/docs/changelog.md
+site/src/content/docs/contributing.md

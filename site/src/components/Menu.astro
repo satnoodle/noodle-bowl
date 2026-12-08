@@ -1,0 +1,47 @@
+---
+// "On the menu": the three kinds of ingredient, listed live from the repo.
+import catalog, { url } from '../lib/catalog';
+
+const panels = [
+	{
+		tone: 'yellow',
+		title: 'Skills',
+		pitch: 'Teach Claude a new trick. Claude loads one only when your request matches it.',
+		href: '/skills/',
+		items: catalog.skills.map((s) => ({ name: s.name, icon: s.emoji, what: s.what, href: s.href })),
+	},
+	{
+		tone: 'pink',
+		title: 'Instructions',
+		pitch: 'Drop-in rules files that keep any coding agent on your house rules.',
+		href: '/instructions/',
+		items: catalog.instructions.map((i) => ({ name: i.name, icon: '📜', what: i.what, href: i.href })),
+	},
+	{
+		tone: 'green',
+		title: 'Factories',
+		pitch: 'GitHub workflows that test, merge and release on autopilot. No secrets needed.',
+		href: '/factories/',
+		items: catalog.factories.map((f) => ({ name: f.file, icon: '🏭', what: f.what, href: f.href })),
+	},
+];
+---
+
+<div class="nb-menu not-content">
+	{panels.map((p, i) => (
+		<section class={`nb-panel nb-${p.tone}`} style={`--tilt:${[-1.2, 0.8, -0.6][i]}deg`}>
+			<h3><a href={url(p.href)}>{p.title}</a> <span class="nb-panel-n">{p.items.length}</span></h3>
+			<p class="nb-panel-pitch">{p.pitch}</p>
+			<ul>
+				{p.items.map((it) => (
+					<li>
+						<a href={url(it.href)}>
+							<span class="nb-item-icon" aria-hidden="true">{it.icon}</span>
+							<span><code>{it.name}</code><br /><span class="nb-item-what">{it.what}</span></span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</section>
+	))}
+</div>

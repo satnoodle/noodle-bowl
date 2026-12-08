@@ -1,0 +1,22 @@
+---
+// The install "order ticket": three ways in, one card.
+import { Tabs, TabItem, Code } from '@astrojs/starlight/components';
+---
+
+<div class="nb-ticket">
+	<p class="nb-ticket-head">Pick how you want it served</p>
+	<Tabs syncKey="install">
+		<TabItem label="Claude Code plugin">
+			<Code lang="text" code={'/plugin marketplace add satnoodle/noodle-bowl\n/plugin install noodle-bowl@satnoodle'} />
+			<p>Gets every skill and every update. Recommended.</p>
+		</TabItem>
+		<TabItem label="Any agent">
+			<Code lang="bash" code="npx skills add satnoodle/noodle-bowl" />
+			<p>Works with Claude Code, Codex, Cursor and other agents that read Agent Skills.</p>
+		</TabItem>
+		<TabItem label="By hand">
+			<Code lang="bash" code={'git clone https://github.com/satnoodle/noodle-bowl\ncp -r noodle-bowl/skills/* ~/.claude/skills/'} />
+			<p>Copy only the folders you want. Each one stands on its own.</p>
+		</TabItem>
+	</Tabs>
+</div>

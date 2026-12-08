@@ -1,0 +1,28 @@
+---
+// Card grid for the /skills/, /instructions/ and /factories/ catalog pages.
+import catalog, { url } from '../lib/catalog';
+
+interface Props { kind: 'skills' | 'instructions' | 'factories' }
+const { kind } = Astro.props;
+
+const cards =
+	kind === 'skills'
+		? catalog.skills.map((s) => ({ icon: s.emoji, name: s.name, what: s.what, href: s.href, meta: `${s.files.length + 1} files, ${s.license}` }))
+		: kind === 'instructions'
+			? catalog.instructions.map((i) => ({ icon: '📜', name: i.name, what: i.what, href: i.href, meta: 'drop-in file' }))
+			: catalog.factories.map((f) => ({ icon: '🏭', name: f.file, what: f.what, href: f.href, meta: `on: ${f.events.join(', ')}` }));
+const tone = { skills: 'yellow', instructions: 'pink', factories: 'green' }[kind];
+---
+
+<ul class={`nb-grid not-content nb-${tone}`}>
+	{cards.map((c) => (
+		<li>
+			<a class="nb-card" href={url(c.href)}>
+				<span class="nb-card-icon" aria-hidden="true">{c.icon}</span>
+				<code class="nb-card-name">{c.name}</code>
+				<span class="nb-card-what">{c.what}</span>
+				<span class="nb-card-meta">{c.meta}</span>
+			</a>
+		</li>
+	))}
+</ul>

@@ -1,0 +1,62 @@
+---
+// Landing hero: replaces Starlight's default Hero on splash pages.
+import catalog, { url } from '../lib/catalog';
+
+// Starlight's PAGE_TITLE_ID: the skip link targets it.
+const PAGE_TITLE_ID = '_top';
+
+const { data } = Astro.locals.starlightRoute.entry;
+const { title = data.title, tagline } = data.hero || {};
+const counts = [
+	{ n: catalog.skills.length, label: catalog.skills.length === 1 ? 'skill' : 'skills', tone: 'yellow', href: '/skills/' },
+	{ n: catalog.instructions.length, label: catalog.instructions.length === 1 ? 'instruction' : 'instructions', tone: 'pink', href: '/instructions/' },
+	{ n: catalog.factories.length, label: catalog.factories.length === 1 ? 'factory' : 'factories', tone: 'green', href: '/factories/' },
+];
+---
+
+<section class="nb-hero">
+	<div class="nb-hero-copy">
+		<a class="nb-release" href={url('/changelog/')}>
+			<span class="nb-steam-dot" aria-hidden="true"></span>
+			v{catalog.version} is on the stove
+		</a>
+		<h1 id={PAGE_TITLE_ID} data-page-title set:html={title} />
+		{tagline && <p class="nb-tagline" set:html={tagline} />}
+		<div class="nb-hero-actions">
+			<a class="nb-btn nb-btn-hot" href={url('/install/')}>Install in one line</a>
+			<a class="nb-btn" href={url('/skills/')}>See what's in the bowl</a>
+		</div>
+		<ul class="nb-counts">
+			{counts.map((c) => (
+				<li><a class={`nb-count nb-${c.tone}`} href={url(c.href)}><strong>{c.n}</strong> {c.label}</a></li>
+			))}
+		</ul>
+	</div>
+
+	<div class="nb-hero-art" aria-hidden="true">
+		<svg class="nb-bowl" viewBox="0 0 320 320">
+			<g class="nb-steam" fill="none" stroke-width="5" stroke-linecap="round">
+				<path d="M120 70c-12-14 12-24 0-40" />
+				<path d="M160 62c-12-14 12-24 0-40" />
+				<path d="M200 70c-12-14 12-24 0-40" />
+			</g>
+			<rect x="196" y="40" width="10" height="150" rx="5" transform="rotate(28 201 115)" fill="#c97b3a" stroke="#1a1410" stroke-width="4" />
+			<rect x="214" y="48" width="10" height="150" rx="5" transform="rotate(36 219 123)" fill="#c97b3a" stroke="#1a1410" stroke-width="4" />
+			<g fill="none" stroke="#ffc93c" stroke-width="9" stroke-linecap="round">
+				<path class="nb-slurp" d="M70 160c20-18 40 18 60 0s40 18 60 0 40 18 60 0" />
+				<path class="nb-slurp nb-d2" d="M80 176c20-18 40 18 60 0s40 18 60 0 30 14 50 0" />
+			</g>
+			<circle cx="110" cy="150" r="16" fill="#fff" stroke="#1a1410" stroke-width="4" />
+			<circle cx="110" cy="150" r="7" fill="#ff9f1c" />
+			<path d="M200 140l26 6-10 22z" fill="#7bc67e" stroke="#1a1410" stroke-width="4" stroke-linejoin="round" />
+			<circle cx="160" cy="146" r="12" fill="#ff8fb1" stroke="#1a1410" stroke-width="4" />
+			<circle cx="160" cy="146" r="4" fill="#fff" />
+			<path d="M40 170h240c0 70-50 110-120 110S40 240 40 170z" fill="#ff4b2b" stroke="#1a1410" stroke-width="6" stroke-linejoin="round" />
+			<path d="M70 200h180" stroke="#fff4e0" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 16" />
+			<rect x="118" y="276" width="84" height="18" rx="6" fill="#1a1410" />
+		</svg>
+		<span class="nb-tag nb-tag-a">skills</span>
+		<span class="nb-tag nb-tag-b">instructions</span>
+		<span class="nb-tag nb-tag-c">factories</span>
+	</div>
+</section>
