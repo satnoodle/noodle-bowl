@@ -146,10 +146,12 @@ def check_changelog(version):
     path = ROOT / "CHANGELOG.md"
     if not path.exists():
         return err(path, "missing CHANGELOG.md")
-    m = re.search(r"^## \[(\d+\.\d+\.\d+)\]", path.read_text(encoding="utf-8"), re.M)
-    if not m:
-        err(path, "no '## [x.y.z] - YYYY-MM-DD' release heading found")
-    elif version and m.group(1) != version:
+    text = path.read_text(encoding="utf-8")
+    if not re.search(r"^## \[Unreleased\]", text, re.M):
+        err(path, "missing '## [Unreleased]' section; scripts/release.py moves its notes into each release")
+    # Before the first release there is no heading yet; after it, the newest one is the catalog version.
+    m = re.search(r"^## \[(\d+\.\d+\.\d+)\]", text, re.M)
+    if m and version and m.group(1) != version:
         err(path, f"latest release {m.group(1)} doesn't match plugin version {version} in marketplace.json")
 
 
