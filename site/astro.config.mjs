@@ -17,7 +17,7 @@ export default defineConfig({
 		starlight({
 			title: 'noodle-bowl',
 			description:
-				'Agent ingredients: Claude skills, drop-in agent instructions and GitHub workflow factories. Copy one folder, get one trick.',
+				'Agent ingredients: Claude skills, drop-in agent instructions and GitHub workflows. Copy one folder, get one trick.',
 			logo: { src: './src/assets/bowl.svg', alt: '' },
 			favicon: '/favicon.svg',
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/satnoodle/noodle-bowl' }],
@@ -58,8 +58,8 @@ export default defineConfig({
 					],
 				},
 				{
-					label: 'Factories',
-					items: [{ label: 'All factories', slug: 'factories' }, { autogenerate: { directory: 'factories' } }],
+					label: 'Workflows',
+					items: [{ label: 'All workflows', slug: 'workflows' }, { autogenerate: { directory: 'workflows' } }],
 				},
 				{
 					label: 'Project',

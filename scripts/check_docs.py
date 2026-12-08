@@ -32,8 +32,8 @@ def main():
         return 1
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
 
-    expected = ["/", "/install/", "/skills/", "/instructions/", "/factories/", "/changelog/", "/contributing/"]
-    expected += [item["href"] for key in ("skills", "instructions", "factories") for item in catalog[key]]
+    expected = ["/", "/install/", "/skills/", "/instructions/", "/workflows/", "/changelog/", "/contributing/"]
+    expected += [item["href"] for key in ("skills", "instructions", "workflows") for item in catalog[key]]
     for href in expected:
         page = DIST / href.strip("/") / "index.html"
         if not page.is_file():

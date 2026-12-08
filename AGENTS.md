@@ -19,7 +19,7 @@ Public, copy-paste agent ingredients: Claude **skills** (`skills/`), drop-in **i
 | `scripts/build_index.py` | Regenerates the README skills table. |
 | `.claude-plugin/marketplace.json` | Plugin catalog, so people can install with `/plugin`. |
 | `site/` | The docs site (Astro Starlight), published to GitHub Pages. |
-| `scripts/build_docs.py` | Generates the site's skill, instruction, factory, changelog and contributing pages from the repo. |
+| `scripts/build_docs.py` | Generates the site's skill, instruction, workflow, changelog and contributing pages from the repo. |
 | `scripts/check_docs.py` | Checks the built site: every page exists, search is indexed, nothing private leaked. |
 
 ## Adding or changing a skill
@@ -37,7 +37,7 @@ Add a line under `## [Unreleased]` in `CHANGELOG.md`.
 
 The site at https://satnoodle.github.io/noodle-bowl/ is built from this repo, so never hand-write a page that a source file already covers.
 
-- Skill, instruction, factory, changelog and contributing pages are generated into `site/src/content/docs/` by `scripts/build_docs.py`. Those paths are gitignored. Change the source (`SKILL.md`, `instructions/*.md`, `workflows/*.yml` plus its row in `workflows/README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`), not the output.
+- Skill, instruction, workflow, changelog and contributing pages are generated into `site/src/content/docs/` by `scripts/build_docs.py`. Those paths are gitignored. Change the source (`SKILL.md`, `instructions/*.md`, `workflows/*.yml` plus its row in `workflows/README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`), not the output.
 - Hand-written pages are the `.mdx` files in `site/src/content/docs/`. Components live in `site/src/components/`, the theme in `site/src/styles/noodle.css`.
 - Links between site pages start with `/noodle-bowl/`. The build fails on a broken internal link or anchor.
 - Preview locally: `cd site && npm ci && npm run dev`. Check like CI: `npm run build`.

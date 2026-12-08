@@ -3,7 +3,7 @@ import catalog from '../generated/catalog.json';
 
 export type Skill = (typeof catalog.skills)[number];
 export type Instruction = (typeof catalog.instructions)[number];
-export type Factory = (typeof catalog.factories)[number];
+export type Workflow = (typeof catalog.workflows)[number];
 
 /** Prefix a site path with the configured base (e.g. /noodle-bowl). */
 export const url = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, '') + path;

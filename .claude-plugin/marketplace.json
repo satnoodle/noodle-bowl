@@ -1,7 +1,7 @@
 {
   "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
   "name": "satnoodle",
-  "description": "satnoodle's agent ingredients: skills, instructions and workflow factories for Claude Code.",
+  "description": "satnoodle's agent ingredients: skills, instructions and workflows for Claude Code.",
   "owner": {
     "name": "satnoodle",
     "url": "https://github.com/satnoodle"
