@@ -1,11 +1,25 @@
 ---
 name: pr-autopsy
 description: Diagnose a failed GitHub Actions run on a pull request, name the root cause in one sentence, and push or propose the smallest fix. Use when a PR's CI is red, a user pastes a failed run link, or asks "why did CI fail?".
+license: MIT
+metadata:
+  author: satnoodle
 ---
 
 # pr-autopsy 🩻
 
 Red build → one-sentence cause → smallest fix. No guessing, no "flaky" without proof.
+
+## When to use
+
+- A pull request's CI run is red and you want the cause, not a log dump.
+- Someone pastes a failed Actions run link or asks "why did CI fail?".
+
+## When not to use
+
+- CI is still running, or it passed. Wait for a finished, failed run.
+- The failure is on a fork's branch you can't push to. Diagnose only, then hand the verdict back.
+- The run isn't on GitHub Actions. The helper only reads Actions logs.
 
 ## Inputs
 

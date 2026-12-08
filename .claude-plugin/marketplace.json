@@ -1,0 +1,23 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
+  "name": "satnoodle",
+  "description": "satnoodle's agent ingredients: skills, instructions and workflow factories for Claude Code.",
+  "owner": {
+    "name": "satnoodle",
+    "url": "https://github.com/satnoodle"
+  },
+  "plugins": [
+    {
+      "name": "noodle-bowl",
+      "source": "./",
+      "description": "Skills from noodle-bowl: pr-autopsy (diagnose red CI) and rule-triage (trim bloated CLAUDE.md / AGENTS.md).",
+      "version": "0.2.0",
+      "author": { "name": "satnoodle" },
+      "homepage": "https://github.com/satnoodle/noodle-bowl",
+      "repository": "https://github.com/satnoodle/noodle-bowl",
+      "license": "MIT",
+      "keywords": ["skills", "ci", "github-actions", "agents-md", "claude-md"],
+      "category": "development"
+    }
+  ]
+}
