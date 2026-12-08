@@ -9,6 +9,8 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-08
+
 ### Added
 - pr-autopsy and rule-triage skills, the `AGENTS.md` starter, and workflow templates.
 - One-command install as a Claude Code plugin (`.claude-plugin/marketplace.json`), plus `npx skills add` support.
@@ -25,3 +27,4 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 - rule-triage tests live in `tests/rule-triage/` so installed skills stay lean, and the skill refers to its helper relative to its own folder, so it works after install.
 - The GitHub Actions templates are called workflows everywhere, and their docs pages live under `/workflows/`.
 - Earlier untagged `0.1.0` and `0.2.0` notes are folded into this first tagged release.
+
