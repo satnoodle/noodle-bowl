@@ -9,6 +9,9 @@ change is a patch; renaming or removing a skill is a major bump.
 
 ## [Unreleased]
 
+### Added
+- `AGENTS.md` with repo rules for coding agents, and a thin `CLAUDE.md` that imports it.
+
 ## [0.2.0] - 2026-12-08
 
 ### Added
