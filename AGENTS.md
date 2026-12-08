@@ -41,7 +41,7 @@ The site at https://satnoodle.github.io/noodle-bowl/ is built from this repo, so
 - Hand-written pages are the `.mdx` files in `site/src/content/docs/`. Components live in `site/src/components/`, the theme in `site/src/styles/noodle.css`.
 - Links between site pages start with `/noodle-bowl/`. The build fails on a broken internal link or anchor.
 - Preview locally: `cd site && npm ci && npm run dev`. Check like CI: `npm run build`.
-- `ci.yml` builds and validates the site on every PR (job `docs`, which auto-merge waits for). `pages.yml` publishes it on each merge to `main`. It skips while the repo is private.
+- `ci.yml` builds and validates the site on every PR (job `docs`, which auto-merge waits for). `pages.yml` publishes it on each merge to `main` (auto-merge starts it, because a GITHUB_TOKEN merge doesn't fire push workflows). It skips while the repo is private.
 - The site follows the same public-safe rules as everything else here.
 
 ## CI and merging
