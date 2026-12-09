@@ -27,6 +27,20 @@ jobs:
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: python scripts/release.py check-title "$TITLE"
+      # CONTRIBUTING.md#pull-requests: <type>/<slug> branches (agent and bot
+      # branches keep their assigned name) and the PR template's sections.
+      - name: Branch name is <type>/<slug>
+        env:
+          BRANCH: ${{ github.head_ref }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python scripts/check_pr.py branch "$BRANCH" --title "$TITLE"
+      - name: PR description follows the template
+        if: github.event.pull_request.user.type != 'Bot'
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s\n' "$BODY" > "$RUNNER_TEMP/pr-body.md"
+          python scripts/check_pr.py body "$RUNNER_TEMP/pr-body.md"
       - name: Versions are left to the release workflow
         run: python scripts/release.py check-pr "origin/${{ github.base_ref }}"
       # Installed plugins only update when the version goes up, so a skill

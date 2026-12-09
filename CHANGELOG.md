@@ -10,6 +10,7 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 ## [Unreleased]
 
 ### Changed
+- CI now checks that a pull request's branch is named `<type>/<slug>`, that its description fills in every section of the PR template without agent sign-off footers, and that its title stays within 72 characters with no full stop. The rules are in [Pull requests](CONTRIBUTING.md#pull-requests).
 - Releases are now weekly: every Monday the release workflow bundles everything merged since the last release into one version, tag and GitHub release, instead of one release per merge.
 
 ## [0.5.0] - 2026-12-09

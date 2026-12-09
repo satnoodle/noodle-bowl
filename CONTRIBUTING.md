@@ -44,7 +44,10 @@ The minimum lives in the `skill-eval` job in `.github/workflows/ci.yml`. Change 
 ## Pull requests
 
 - One skill, instruction or workflow per PR.
-- Title it as a [Conventional Commit](https://www.conventionalcommits.org): `type(scope): summary`, for example `feat(skills): add ci-autopsy` or `fix(rule-triage): skip code fences`. CI rejects any other title, and the title becomes the squash commit that decides the next version.
+- Name the branch `<type>/<slug>`, using the same type as the title: `feat/ci-autopsy`, `fix/rule-triage-code-fences`. The slug is lowercase letters, digits and single hyphens, at most 40 characters. A branch your agent tool assigned (`claude/...`, `codex/...`, `copilot/...`) is fine as it is.
+- Title it as a [Conventional Commit](https://www.conventionalcommits.org): `type(scope): summary`, at most 72 characters with no full stop, for example `feat(skills): add ci-autopsy` or `fix(rule-triage): skip code fences`. CI rejects any other title, and the title becomes the squash commit that decides the next version.
+- Fill in every section of the PR template. Under **How to try it**, give the exact commands. Tick a checklist box only for a check you ran and saw pass.
+- Leave out "Generated with/by" agent footers and agent session links.
 - Label it `skill`, `instructions` or `workflow` so it's easy to find.
 - CI must be green. Nothing that needs a secret or a paid service.
 

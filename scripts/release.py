@@ -37,7 +37,7 @@ BREAKING_FOOTER = re.compile(r"^BREAKING[ -]CHANGE: ", re.M)
 RELEASE_AS = re.compile(r"^Release-As: v?(\d+\.\d+\.\d+)\s*$", re.M)
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 UNRELEASED = re.compile(r"^## \[Unreleased\][ \t]*\n(?P<body>.*?)(?=^## \[|\Z)", re.M | re.S)
-MAX_TITLE = 100
+MAX_TITLE = 72
 REPO = "satnoodle/noodle-bowl"
 # Files that ship in the plugin. Installed copies only update when the version
 # goes up, so a change here must use a type that releases.
@@ -62,6 +62,8 @@ def check_title(title):
         return f"unknown type '{m['type']}'. Use one of: {', '.join(TYPES)}"
     if len(title) > MAX_TITLE:
         return f"title is {len(title)} characters, keep it to {MAX_TITLE}"
+    if title.endswith("."):
+        return "drop the full stop at the end of the title"
     return None
 
 
