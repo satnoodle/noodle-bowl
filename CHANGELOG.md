@@ -9,8 +9,12 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
-### Changed
-- Releases are now weekly: every Monday the release workflow bundles everything merged since the last release into one version, tag and GitHub release, instead of one release per merge.
+### Added
+- First stable release. Versioning starts over here: every earlier release and tag was removed and folded into this one.
+- Skills: `pr-autopsy` (find why CI is red), `rule-triage` (sort the rules in CLAUDE.md or AGENTS.md into enforce, keep or cut), `context-handoff` (a handoff note checked against the repo when work resumes) and `readme-glowup` (rebuild a README's first screen, scored before and after).
+- Instructions: a drop-in `AGENTS.md` starter.
+- Workflows: CI with link checks, safe auto-merge on green, a weekly link check, tagged releases and `skill-gate`.
+- One plugin catalog for Claude Code, Codex and Copilot, a docs site, and releases once a week.
 
 ## [0.5.0] - 2026-12-09
 

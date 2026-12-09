@@ -1,0 +1,68 @@
+name: Fresh start
+
+# One-off: deletes every GitHub release and every vX.Y.Z tag, drops the old
+# release sections from CHANGELOG.md, and publishes v1.0.0 from the notes under
+# Unreleased. Run it once from the Actions tab, typing "start over" to confirm.
+# Weekly releases (release.yml) continue from v1.0.0 afterwards. Remove this
+# file once it has run.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "start over" to delete every release and tag and publish v1.0.0'
+        required: true
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  fresh-start:
+    name: Delete releases and tags, publish v1.0.0
+    if: inputs.confirm == 'start over'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Delete every release and tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName' |
+            while read -r tag; do echo "release $tag"; gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes; done
+          for tag in $(git tag --list 'v*'); do
+            echo "tag $tag"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag"
+            git tag -d "$tag"
+          done
+      - name: Changelog and catalog at 1.0.0
+        run: |
+          python scripts/release.py restart
+          python scripts/release.py apply 1.0.0 "$RUNNER_TEMP/notes.md"
+          python scripts/validate.py
+      - name: Commit and push
+        id: push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore(release): v1.0.0"
+          git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Tag and publish v1.0.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target "${{ steps.push.outputs.sha }}" --title v1.0.0 --notes-file "$RUNNER_TEMP/notes.md"
+      # The changelog page changed, so rebuild the docs. pages.yml skips while the repo is private.
+      - name: Publish docs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

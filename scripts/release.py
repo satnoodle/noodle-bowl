@@ -10,6 +10,7 @@ tags and publishes the GitHub release. Nobody bumps versions by hand.
     python scripts/release.py check-pr origin/main
     python scripts/release.py check-scope "docs: fix a typo" origin/main
     python scripts/release.py plan              # prints the next version, or nothing
+    python scripts/release.py restart           # drop all release sections (fresh-start.yml only)
     python scripts/release.py apply 0.3.0 notes.md
 
 Bump rules (https://semver.org, https://www.conventionalcommits.org):
@@ -143,6 +144,16 @@ def cut_changelog(text, version, date, fallback=""):
     return text[:m.start()] + section + text[m.end():].lstrip("\n"), notes
 
 
+def restart(text):
+    """Drop every release section, keeping the intro and the Unreleased notes. Used once, by fresh-start.yml."""
+    m = UNRELEASED.search(text)
+    if not m:
+        raise ValueError("CHANGELOG.md has no '## [Unreleased]' section")
+    if not m["body"].strip():
+        raise ValueError("write the fresh-start notes under Unreleased first")
+    return f"{text[:m.start()]}## [Unreleased]\n\n{m['body'].strip()}\n"
+
+
 def release_notes(notes, version, previous_tag):
     """GitHub release body: the changelog notes plus how to update, pin and compare."""
     footer = RELEASE_FOOTER.format(repo=REPO, version=version).strip()
@@ -253,6 +264,9 @@ def main(argv):
         if problem:
             print(f"::error::{problem}")
             return 1
+        return 0
+    if cmd == "restart" and not args:
+        CHANGELOG.write_text(restart(CHANGELOG.read_text(encoding="utf-8")), encoding="utf-8")
         return 0
     if cmd == "plan" and not args:
         print(plan() or "")
