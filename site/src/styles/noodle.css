@@ -11,7 +11,8 @@
 }
 
 /* Starlight colour roles. Dark is Starlight's default theme; the noodle
-   tokens follow the data-theme attribute Starlight sets on <html>. */
+   tokens follow the data-theme attribute Starlight sets on <html>.
+   nd-allow-start: Starlight adapter. Its grey ramp and accent steps have no noodle token. */
 :root {
 	--sl-color-accent-low: #4a1d10;
 	--sl-color-accent: #ff7a5c;
@@ -48,6 +49,7 @@
 	--sl-color-hairline-light: #e7d6b8;
 	--sl-color-hairline: #d9c6a4;
 }
+/* nd-allow-end */
 
 /* Paper */
 body {

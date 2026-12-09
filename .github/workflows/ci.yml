@@ -42,6 +42,8 @@ jobs:
         run: python scripts/validate.py
       - name: Check synced design tokens
         run: python scripts/check_tokens.py site/src/styles/noodle-tokens.css
+      - name: Check the docs site uses the design system
+        run: python scripts/check_design.py site/src site/public site/astro.config.mjs
       - name: Agent instruction files match AGENTS.md
         run: python scripts/sync_agent_files.py --check
       - name: Test skill helpers
