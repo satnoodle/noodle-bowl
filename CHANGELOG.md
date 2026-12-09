@@ -9,6 +9,9 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+### Added
+- `context-handoff` skill: before context runs out, write a short handoff (goal, state, decisions, session rules, open threads, next step) with git facts attached, lint it for gaps and secrets, and on resume check it against the repo so the new session sees new commits, branch switches and changed files before acting. Works the same in Claude Code, Codex and Copilot.
+
 ### Changed
 - GitHub release notes now say how to update, how to pin that version, and link the full diff from the previous release. The README shows how to stay on one release.
 - CI fails a pull request that changes `skills/` under a type that doesn't release (`docs`, `chore` and the like), because installed copies would never receive it.

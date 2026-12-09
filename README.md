@@ -40,6 +40,7 @@ What works where, and the limits, is on the [compatibility page](https://satnood
 <!-- skills:start -->
 | Skill | What it does |
 |---|---|
+| [`skills/context-handoff`](skills/context-handoff/SKILL.md) | 🥢 Write a short, checkable handoff (goal, state, decisions, session rules, open threads, next step) before an agent session runs out of context, and on resume check it against the repo so the new session catches new commits, branch switches and changed files before acting. |
 | [`skills/pr-autopsy`](skills/pr-autopsy/SKILL.md) | 🩻 Diagnose a failed GitHub Actions run on a pull request, name the root cause in one sentence, and push or propose the smallest fix. |
 | [`skills/rule-triage`](skills/rule-triage/SKILL.md) | ✂️ Shrink a bloated AGENTS.md, CLAUDE.md or .github/copilot-instructions.md by sorting every rule into enforce (move it to a hook, linter or CI check), keep (with a one-line reason) or cut (duplicate, dead path, vague). |
 <!-- skills:end -->
