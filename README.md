@@ -17,6 +17,8 @@ Works with **Claude Code**, **OpenAI Codex** and **GitHub Copilot**, plus any ag
 | Copilot CLI | `copilot plugin marketplace add satnoodle/noodle-bowl`, then `copilot plugin install noodle-bowl@satnoodle` |
 | Any of them, by skill | `npx skills add satnoodle/noodle-bowl` or `gh skill install satnoodle/noodle-bowl --all` |
 
+**Stay on one release:** every version is a tag with notes on the [releases page](https://github.com/satnoodle/noodle-bowl/releases). In Claude Code, add the marketplace as `satnoodle/noodle-bowl#vX.Y.Z` to stay on that version until you change it.
+
 **By hand:** copy any folder under `skills/` into one of these.
 
 | Agent | Personal | One project |

@@ -9,6 +9,10 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+### Changed
+- GitHub release notes now say how to update, how to pin that version, and link the full diff from the previous release. The README shows how to stay on one release.
+- CI fails a pull request that changes `skills/` under a type that doesn't release (`docs`, `chore` and the like), because installed copies would never receive it.
+
 ## [0.3.0] - 2026-12-09
 
 ### Added
