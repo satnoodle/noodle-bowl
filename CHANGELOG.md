@@ -9,6 +9,8 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-09
+
 ### Added
 - `context-handoff` skill: before context runs out, write a short handoff (goal, state, decisions, session rules, open threads, next step) with git facts attached, lint it for gaps and secrets, and on resume check it against the repo so the new session sees new commits, branch switches and changed files before acting. Works the same in Claude Code, Codex and Copilot.
 
