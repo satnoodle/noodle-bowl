@@ -2,6 +2,7 @@
 
     python scripts/check_pr.py branch feat/ci-autopsy --title "feat(skills): add ci-autopsy"
     python scripts/check_pr.py body pr-body.md
+    python scripts/check_pr.py strip pr-body.md clean.md   # prints "changed" if it removed a sign-off
 
 The title itself is checked by `scripts/release.py check-title`, because the
 release workflow reads it. Standard library only. Exit code 1 means a problem,
@@ -57,6 +58,21 @@ def sections(body):
     return {parts[i].strip(): parts[i + 1].strip() for i in range(1, len(parts) - 1, 2)}
 
 
+def strip_sign_offs(body):
+    """Drop lines that are agent sign-offs, and a `---` rule left dangling at the end.
+
+    Some agent tools append a footer to every PR they open, so CI removes it
+    rather than failing each of their PRs. Returns (clean_body, changed).
+    """
+    lines = body.replace("\r\n", "\n").split("\n")
+    kept = [line for line in lines if not any(p.search(line) for p, _ in SIGN_OFF)]
+    if len(kept) == len(lines):
+        return body, False
+    while kept and kept[-1].strip() in ("", "---", "***", "___"):
+        kept.pop()
+    return "\n".join(kept) + "\n", True
+
+
 def body_problems(body):
     problems = []
     found = sections(body)
@@ -90,6 +106,13 @@ def main(argv):
         if not problems:
             print("PR description ok")
         return 1 if problems else 0
+    if len(argv) == 3 and argv[0] == "strip":
+        with open(argv[1], encoding="utf-8") as f:
+            clean, changed = strip_sign_offs(f.read())
+        with open(argv[2], "w", encoding="utf-8") as f:
+            f.write(clean)
+        print("changed" if changed else "unchanged")
+        return 0
     print(__doc__)
     return 2
 

@@ -61,7 +61,7 @@ Every change reaches `main` through a PR. Never push to `main` yourself (only th
 - **Title:** `type(scope): summary`, at most 72 characters, imperative, lowercase, no full stop. `scope` is the one skill, workflow or area it touches. See [Versioning and releases](#versioning-and-releases) for types and `!`.
 - **Description:** the headings in `.github/PULL_REQUEST_TEMPLATE.md`, each filled in: **What this adds or fixes** (two or three plain sentences, user-visible effect first, then one bullet per file group if more than one), **How to try it** (the exact commands, in a code block) and **Checklist**. Add `BREAKING CHANGE: ...` on its own line for a breaking change. Keep it under about 250 words and link issues with `Closes #N`.
 - **Checklist honesty:** tick a box only for a check you actually ran and saw pass. Otherwise leave it unticked and say why.
-- **No agent sign-offs:** no "Generated with/by Claude" (or Codex, Copilot) footer, robot emoji sign-off or agent session link. Strip any your tool adds.
+- **No agent sign-offs:** no "Generated with/by Claude" (or Codex, Copilot) footer, robot emoji sign-off or agent session link. Strip any your tool adds. If a tool appends one anyway, CI removes it from the PR and checks the rest; on a fork PR, where CI can't edit, it fails instead.
 - **Public-safe:** no private links, internal notes, roadmap or personal workflow details in branch names, titles or descriptions.
 - If the scope changes after a push, update the title and description to match. Don't rename a branch with an open PR; fix the title instead.
 - Label the PR `skill`, `instructions` or `workflow`. Leave out `hold` unless the owner asked to review first.
