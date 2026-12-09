@@ -41,6 +41,7 @@ What works where, and the limits, is on the [compatibility page](https://satnood
 | Skill | What it does |
 |---|---|
 | [`skills/pr-autopsy`](skills/pr-autopsy/SKILL.md) | 🩻 Diagnose a failed GitHub Actions run on a pull request, name the root cause in one sentence, and push or propose the smallest fix. |
+| [`skills/readme-glowup`](skills/readme-glowup/SKILL.md) | ✨ Rewrite the first screen of a README with a one-line hook, demo GIF slot, 3-command quickstart checked against the repo. |
 | [`skills/rule-triage`](skills/rule-triage/SKILL.md) | ✂️ Shrink a bloated AGENTS.md, CLAUDE.md or .github/copilot-instructions.md by sorting every rule into enforce (move it to a hook, linter or CI check), keep (with a one-line reason) or cut (duplicate, dead path, vague). |
 <!-- skills:end -->
 

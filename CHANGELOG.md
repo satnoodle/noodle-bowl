@@ -9,6 +9,9 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+### Added
+- `readme-glowup` skill: rebuilds the first screen of a README with a one-line hook, a demo GIF slot and a quickstart of three commands or fewer. Its helper scores that screen from 0 to 100 before and after, and checks every quickstart command against the repo's manifests and files so none is made up.
+
 ### Changed
 - GitHub release notes now say how to update, how to pin that version, and link the full diff from the previous release. The README shows how to stay on one release.
 - CI fails a pull request that changes `skills/` under a type that doesn't release (`docs`, `chore` and the like), because installed copies would never receive it.

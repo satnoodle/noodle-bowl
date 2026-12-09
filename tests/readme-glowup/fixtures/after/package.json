@@ -1,0 +1,1 @@
+{ "name": "mdsite", "scripts": { "build": "tsc", "start": "node dist/cli.js" } }
