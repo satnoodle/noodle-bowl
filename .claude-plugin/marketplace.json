@@ -10,13 +10,13 @@
     {
       "name": "noodle-bowl",
       "source": "./",
-      "description": "Skills from noodle-bowl: pr-autopsy (diagnose red CI), rule-triage (trim bloated CLAUDE.md / AGENTS.md) and context-handoff (carry a session over before context runs out).",
+      "description": "Skills from noodle-bowl: pr-autopsy (diagnose red CI), rule-triage (trim bloated CLAUDE.md / AGENTS.md), context-handoff (carry a session over before context runs out) and readme-glowup (rewrite a README's first screen).",
       "version": "0.4.0",
       "author": { "name": "satnoodle" },
       "homepage": "https://github.com/satnoodle/noodle-bowl",
       "repository": "https://github.com/satnoodle/noodle-bowl",
       "license": "MIT",
-      "keywords": ["skills", "ci", "github-actions", "agents-md", "claude-md"],
+      "keywords": ["skills", "ci", "github-actions", "agents-md", "claude-md", "readme"],
       "category": "development"
     }
   ]
