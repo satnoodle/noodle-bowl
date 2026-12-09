@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 .agents/hooks/protect-files.py",
+        "powershell": "python .agents/hooks/protect-files.py",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

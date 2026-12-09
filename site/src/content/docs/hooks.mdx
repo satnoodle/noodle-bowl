@@ -1,0 +1,33 @@
+---
+title: Hooks
+description: Small scripts that check what your coding agent is about to run or edit, for Claude Code, Codex and GitHub Copilot.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import CatalogGrid from '../../components/CatalogGrid.astro';
+
+A hook is a small script your agent runs at a fixed point, such as just before it runs a shell command or edits a file. A rule in `AGENTS.md` is a request the agent can forget. A hook is a check it can't skip.
+
+Each hook here is one folder: the script, a config snippet for each agent and a README. One script serves all three agents.
+
+<CatalogGrid kind="hooks" />
+
+## How to install one
+
+1. Read the script. A hook runs on every matching tool call, so know what it does first.
+2. Copy it to `.agents/hooks/` in your repo.
+3. Register it with each agent you use: merge `claude.json` into `.claude/settings.json`, `codex.json` into `.codex/hooks.json`, and save `copilot.json` as `.github/hooks/<name>.json`.
+
+Each hook's page has the exact commands.
+
+| | Claude Code | OpenAI Codex | GitHub Copilot |
+|---|---|---|---|
+| **Project config** | `.claude/settings.json` | `.codex/hooks.json` | `.github/hooks/*.json` |
+| **Personal config** | `~/.claude/settings.json` | `~/.codex/hooks.json` | `~/.copilot/hooks/*.json` |
+| **Event before a tool runs** | `PreToolUse` | `PreToolUse` | `preToolUse` |
+| **How a hook says no** | exit 2, reason on stderr | exit 2, reason on stderr | `{"permissionDecision": "deny"}` on stdout |
+| **Review before it runs** | `/hooks` shows what's loaded | new or changed hooks wait for your review in `/hooks` | runs what's on the branch |
+
+<Aside type="caution" title="Hooks run code">
+They are never installed with the plugin. Every hook here reads its input from stdin, makes no network calls, needs no secrets, fails open on input it doesn't understand, and has tests for what it allows and what it blocks. They are guardrails, not a sandbox: keep your agent's own permission settings on.
+</Aside>

@@ -1,5 +1,5 @@
 ---
-// "On the menu": the three kinds of ingredient, listed live from the repo.
+// "On the menu": the four kinds of ingredient, listed live from the repo.
 import catalog, { url } from '../lib/catalog';
 
 const panels = [
@@ -18,6 +18,13 @@ const panels = [
 		items: catalog.instructions.map((i) => ({ name: i.name, icon: '📜', what: i.what, href: i.href })),
 	},
 	{
+		tone: 'yolk',
+		title: 'Hooks',
+		pitch: 'Small scripts that check what your agent is about to run or edit, and stop it in time.',
+		href: '/hooks/',
+		items: catalog.hooks.map((h) => ({ name: h.name, icon: h.emoji, what: h.what, href: h.href })),
+	},
+	{
 		tone: 'green',
 		title: 'Workflows',
 		pitch: 'GitHub workflows that test, merge and release on autopilot. No secrets needed.',
@@ -29,7 +36,7 @@ const panels = [
 
 <div class="nb-menu not-content">
 	{panels.map((p, i) => (
-		<section class={`nb-panel nb-${p.tone}`} style={`--tilt:${[-1.2, 0.8, -0.6][i]}deg`}>
+		<section class={`nb-panel nb-${p.tone}`} style={`--tilt:${[-1.2, 0.8, -0.6, 1][i]}deg`}>
 			<h3><a href={url(p.href)}>{p.title}</a> <span class="nb-panel-n">{p.items.length}</span></h3>
 			<p class="nb-panel-pitch">{p.pitch}</p>
 			<ul>

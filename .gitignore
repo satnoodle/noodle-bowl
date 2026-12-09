@@ -8,6 +8,7 @@ site/.astro/
 site/src/generated/
 site/src/content/docs/skills/
 site/src/content/docs/instructions/
+site/src/content/docs/hooks/
 site/src/content/docs/workflows/
 site/src/content/docs/changelog.md
 site/src/content/docs/contributing.md

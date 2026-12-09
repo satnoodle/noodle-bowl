@@ -4,7 +4,7 @@
 
 Astro and starlight-links-validator already fail the build on bad frontmatter
 and broken internal links. This adds the checks only this repo cares about:
-every skill, instruction and workflow has a page, search was indexed, and
+every skill, instruction, hook and workflow has a page, search was indexed, and
 nothing private slipped into the public output.
 """
 import json
@@ -32,8 +32,8 @@ def main():
         return 1
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
 
-    expected = ["/", "/install/", "/compatibility/", "/skills/", "/instructions/", "/workflows/", "/changelog/", "/contributing/"]
-    expected += [item["href"] for key in ("skills", "instructions", "workflows") for item in catalog[key]]
+    expected = ["/", "/install/", "/compatibility/", "/skills/", "/instructions/", "/hooks/", "/workflows/", "/changelog/", "/contributing/"]
+    expected += [item["href"] for key in ("skills", "instructions", "hooks", "workflows") for item in catalog[key]]
     for href in expected:
         page = DIST / href.strip("/") / "index.html"
         if not page.is_file():
