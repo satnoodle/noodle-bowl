@@ -12,6 +12,11 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 ### Added
 - `readme-glowup` skill: rebuilds the first screen of a README with a one-line hook, a demo GIF slot and a quickstart of three commands or fewer. Its helper scores that screen from 0 to 100 before and after, and checks every quickstart command against the repo's manifests and files so none is made up.
 
+## [0.4.0] - 2026-12-09
+
+### Added
+- `context-handoff` skill: before context runs out, write a short handoff (goal, state, decisions, session rules, open threads, next step) with git facts attached, lint it for gaps and secrets, and on resume check it against the repo so the new session sees new commits, branch switches and changed files before acting. Works the same in Claude Code, Codex and Copilot.
+
 ### Changed
 - GitHub release notes now say how to update, how to pin that version, and link the full diff from the previous release. The README shows how to stay on one release.
 - CI fails a pull request that changes `skills/` under a type that doesn't release (`docs`, `chore` and the like), because installed copies would never receive it.
