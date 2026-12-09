@@ -5,7 +5,9 @@ The docs site wears the shared satnoodle look: cream paper with a dot grid, thic
 ## How the site uses it
 
 - `site/src/styles/noodle-tokens.css` is a synced copy of the design tokens. Starlight loads it first (`customCss` in `site/astro.config.mjs`). **Never edit it here.** Change the tokens in the design system, run its `scripts/sync.py`, and open a PR with the new copy. CI runs `scripts/check_tokens.py`, which fails on hand edits.
-- `site/src/styles/noodle.css` maps the tokens onto Starlight and styles the custom components. It uses only `var(--nd-*)` for colours, lines, radii, shadows and fonts. The `--sl-color-*` greys and accents at the top are the Starlight adapter and stay there.
+- `site/src/styles/noodle.css` maps the tokens onto Starlight and styles the custom components. It uses only `var(--nd-*)` for colours, lines, radii, shadows and fonts. The `--sl-color-*` greys and accents at the top are the Starlight adapter and stay there, inside an `nd-allow-start` / `nd-allow-end` comment block.
+- `site/public/favicon.svg` and `site/src/assets/bowl.svg` are synced brand assets, hashed in `noodle-design.lock.json`. The inline bowl in `Hero.astro` uses palette colours only.
+- CI runs `scripts/check_design.py` (synced, never edit here). It fails on raw colours or fonts in styles, undefined tokens, blurred shadows, off-palette colours in components or SVG, and edited brand assets. Only a third-party theme adapter may sit in an `nd-allow` block, with a reason.
 - Themes: Starlight sets `data-theme="dark"` or `"light"` on `<html>`, and the tokens follow it.
 
 ## Components on the site

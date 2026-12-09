@@ -1,0 +1,8 @@
+{
+  "source": "satnoodle/noodle-design",
+  "version": "1.1.1",
+  "assets": {
+    "site/public/favicon.svg": "fed680bf620c9bfccab82c45111f7c6e09b34eaaaf37a9a7e7763cfc1af2e173",
+    "site/src/assets/bowl.svg": "1a3e445712a41adac673e1faf873f88b1e05b9e322f2dc0147e688d1544c8335"
+  }
+}

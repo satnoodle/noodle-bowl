@@ -1,6 +1,6 @@
-/* noodle-tokens v1.0.0 · synced from satnoodle/noodle-design · do not edit here.
+/* noodle-tokens v1.1.1 · synced from satnoodle/noodle-design · do not edit here.
    Change tokens/noodle-tokens.css in noodle-design, then run its scripts/sync.py.
-   sha256:743633e07540aad31e213430f2b0cc284498e924d4210e5ce0880fcdb7a66476 */
+   sha256:09f9990dc3c7f1f5122c004c953983911161bb5401b185172f7f3ceb698d268d */
 /* noodle design tokens: the satnoodle sticker look in one file.
    Source of truth: tokens/noodle-tokens.css in satnoodle/noodle-design.
    Light is the default. Dark follows the OS, and an explicit
@@ -19,6 +19,8 @@
 	--nd-yolk: #ff9f1c;
 	--nd-chopstick: #c97b3a;
 	--nd-on-tone-muted: #3b302a;
+	/* Diagonal wash behind placeholder copy */
+	--nd-yellow-wash: color-mix(in srgb, var(--nd-yellow) 30%, transparent);
 
 	/* Ink on a coloured sticker is always espresso, in both themes. */
 	--nd-fixed-ink: var(--nd-espresso);
