@@ -29,9 +29,14 @@ class BranchTest(unittest.TestCase):
         for name in ["feat/ci-autopsy", "fix/rule-triage-code-fences", "ci/skill-eval-min-score", "docs/agents-md"]:
             self.assertEqual(check_pr.branch_problems(name), ([], []), name)
 
-    def test_accepts_assigned_branches(self):
-        for name in ["claude/project-thread-abc123", "codex/Some_Task", "copilot/fix-1", "dependabot/npm/astro-5"]:
-            self.assertEqual(check_pr.branch_problems(name), ([], []), name)
+    def test_accepts_bot_branches(self):
+        self.assertEqual(check_pr.branch_problems("dependabot/npm_and_yarn/astro-5"), ([], []))
+
+    def test_rejects_agent_assigned_branches(self):
+        for name in ["claude/project-thread-abc123", "codex/Some_Task", "copilot/fix-1"]:
+            errors, _ = check_pr.branch_problems(name)
+            self.assertTrue(errors, name)
+            self.assertIn("<type>/<slug>", errors[0])
 
     def test_rejects_bad_names(self):
         for name in ["ci-autopsy", "feature/ci-autopsy", "feat/CI_Autopsy", "feat/ci--autopsy",

@@ -15,8 +15,9 @@ from release import TITLE, TYPES
 
 MAX_SLUG = 40
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-# Branches an agent harness or a bot assigns. They keep their name; the PR title carries the type.
-ASSIGNED_PREFIXES = ("claude/", "codex/", "copilot/", "dependabot/")
+# Branches a bot names itself. Agents don't get this pass: they branch as <type>/<slug> too.
+BOT_PREFIXES = ("dependabot/",)
+AGENT_PREFIXES = ("claude/", "codex/", "copilot/", "cursor/")
 SECTIONS = ("What this adds or fixes", "How to try it", "Checklist")
 SIGN_OFF = [
     (re.compile(r"generated (?:with|by)\s*\[?\s*(?:claude|codex|copilot|chatgpt|cursor)", re.I),
@@ -31,8 +32,11 @@ HEADING = re.compile(r"^##\s+(.+?)\s*$", re.M)
 
 def branch_problems(name, title=None):
     """Return (errors, warnings) for a head branch name."""
-    if name.startswith(ASSIGNED_PREFIXES):
+    if name.startswith(BOT_PREFIXES):
         return [], []
+    if name.startswith(AGENT_PREFIXES):
+        return [f"branch '{name}' is an agent-assigned name. Agents branch as '<type>/<slug>' too: "
+                "create one from main, e.g. feat/ci-autopsy, and open the PR from it"], []
     errors, warnings = [], []
     kind, sep, slug = name.partition("/")
     if not sep or "/" in slug:

@@ -30,8 +30,8 @@ jobs:
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: python scripts/release.py check-title "$TITLE"
-      # CONTRIBUTING.md#pull-requests: <type>/<slug> branches (agent and bot
-      # branches keep their assigned name) and the PR template's sections.
+      # CONTRIBUTING.md#pull-requests: <type>/<slug> branches, for agents too (only
+      # bot branches like dependabot/ are exempt) and the PR template's sections.
       - name: Branch name is <type>/<slug>
         env:
           BRANCH: ${{ github.head_ref }}
