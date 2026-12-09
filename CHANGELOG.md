@@ -2,12 +2,15 @@
 
 noodle-bowl follows [Semantic Versioning](https://semver.org). Every release is a git tag
 `vX.Y.Z`, a GitHub release and a matching heading here, all made by the release workflow
-when a pull request merges. Nobody bumps versions by hand. See
+once a week, on Mondays. Nobody bumps versions by hand. See
 [Versioning](CONTRIBUTING.md#versioning) for what counts as a major, minor or patch change.
 
 Write your notes under `Unreleased`. The release workflow moves them under the new version.
 
 ## [Unreleased]
+
+### Changed
+- Releases are now weekly: every Monday the release workflow bundles everything merged since the last release into one version, tag and GitHub release, instead of one release per merge.
 
 ## [0.5.0] - 2026-12-09
 

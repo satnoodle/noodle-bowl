@@ -10,5 +10,5 @@
 
 - [ ] `python scripts/validate.py` passes
 - [ ] README table regenerated (`python scripts/build_index.py`) if a skill changed
-- [ ] `CHANGELOG.md` has a line under `Unreleased` (the version is set automatically on merge)
+- [ ] `CHANGELOG.md` has a line under `Unreleased` (the weekly release sets the version)
 - [ ] Labelled `skill`, `instructions` or `workflow`

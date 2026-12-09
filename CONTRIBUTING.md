@@ -74,7 +74,7 @@ While the version is below `1.0.0`, a breaking change bumps the minor number (`0
 
 ## Releases
 
-Releases are automatic. Don't change `version` in `.claude-plugin/marketplace.json` or add release headings to `CHANGELOG.md`; CI refuses both. On every merge to `main` the release workflow reads the PR titles merged since the last tag, works out the next version, moves the `Unreleased` notes under it (or writes notes from the PR titles if there are none), updates the plugin catalog, then tags `vX.Y.Z` and publishes the GitHub release. Merges with only `docs`, `chore` and similar types don't release.
+Releases are automatic. Don't change `version` in `.claude-plugin/marketplace.json` or add release headings to `CHANGELOG.md`; CI refuses both. Releases are cut once a week, on Mondays at 14:00 UTC. The release workflow reads the PR titles merged since the last tag, works out the next version, moves the `Unreleased` notes under it (or writes notes from the PR titles if there are none), updates the plugin catalog, then tags `vX.Y.Z` and publishes the GitHub release. A week with only `docs`, `chore` and similar types makes no release. Maintainers can run the workflow by hand to ship an urgent fix sooner.
 
 Installed plugins only update when the version goes up, so a pull request that changes anything under `skills/` must use `feat`, `fix`, `perf` or `revert` (CI job `conventions` checks it). A typo fix in a `SKILL.md` is a `fix`. Each GitHub release carries the changelog notes plus how to update, how to pin that version and a compare link to the one before.
 

@@ -1,8 +1,8 @@
 """Semantic Versioning for noodle-bowl, driven by Conventional Commits.
 
-Git tags are the source of truth for released versions. On every merge to main
-the release workflow runs `plan`; if anything releasable landed since the last
-tag it runs `apply`, which writes the new version into
+Git tags are the source of truth for released versions. Every Monday (or when
+run by hand) the release workflow runs `plan`; if anything releasable landed
+since the last tag it runs `apply`, which writes the new version into
 .claude-plugin/marketplace.json and CHANGELOG.md, and then the workflow commits,
 tags and publishes the GitHub release. Nobody bumps versions by hand.
 

@@ -223,11 +223,8 @@ jobs:
           NUMBER: ${{ github.event.pull_request.number }}
         run: gh pr merge "$NUMBER" --repo "${{ github.repository }}" --squash --delete-branch --subject "$TITLE (#$NUMBER)"
       # A merge made with GITHUB_TOKEN doesn't fire push workflows, so start the
-      # release and the docs publish here. pages.yml skips on its own while the repo is private.
-      - name: Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run release.yml --repo "${{ github.repository }}" --ref main
+      # docs publish here. pages.yml skips on its own while the repo is private.
+      # Releases are weekly (release.yml), not per merge.
       - name: Publish docs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
