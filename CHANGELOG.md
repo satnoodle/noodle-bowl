@@ -9,6 +9,8 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
 ### Added
 - `workflows/skill-gate.yml`: a pull request check for agent skills. It lists every file in each touched skill folder, fails on binaries, bytecode, archives, Office files, very large files, invisible characters and symlinks that leave the skill, and flags risky lines for review.
 - Docs theme built on the shared satnoodle design tokens, with `DESIGN.md` and a CI check that keeps the synced token file untouched. No visual change.
