@@ -216,18 +216,27 @@ def instruction_pages():
             "raw": f"https://raw.githubusercontent.com/satnoodle/noodle-bowl/main/instructions/{path.name}",
             "edit": f"{REPO}/edit/main/instructions/{path.name}",
             "slug": page,
+            "target": drop_in_target(body),
             "body": rewrite_links(body, path.parent),
         })
     return out
 
 
+def drop_in_target(body):
+    """Where an instruction file says it goes: `<!-- drop-in: path -->`. None means AGENTS.md as is."""
+    m = re.search(r"<!--\s*drop-in:\s*(\S+)\s*-->", body)
+    return m.group(1) if m else None
+
+
 def render_instruction(i):
+    if i["target"]:
+        how = f"Drop-in for `{i['target']}`. Copy the parts you need from this page."
+    else:
+        how = f"```bash\ncurl -fsSL {i['raw']} -o AGENTS.md\n```"
     header = f"""<div class="nb-skill-head" data-pagefind-ignore>
 <div class="nb-chips"><span class="nb-chip">drop-in</span><span class="nb-chip">{html.escape(i["name"])}</span></div>
 
-```bash
-curl -fsSL {i["raw"]} -o AGENTS.md
-```
+{how}
 
 </div>
 

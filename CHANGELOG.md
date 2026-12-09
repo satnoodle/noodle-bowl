@@ -9,6 +9,9 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+### Added
+- Instructions: `home-remotes`, rules for Claude Code, Codex and Copilot plus a Claude Code hook, so an agent pushes only to the git remotes you named and never adds or rewrites one.
+
 ## [1.0.0] - 2026-12-09
 
 ### Added
