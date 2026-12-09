@@ -9,6 +9,8 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-09
+
 ### Added
 - `readme-glowup` skill: rebuilds the first screen of a README with a one-line hook, a demo GIF slot and a quickstart of three commands or fewer. Its helper scores that screen from 0 to 100 before and after, and checks every quickstart command against the repo's manifests and files so none is made up.
 
