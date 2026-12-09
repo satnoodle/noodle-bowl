@@ -315,8 +315,21 @@ def workflow_rows():
     return rows
 
 
+def workflow_scenarios():
+    """`- `file.yml`: **Without it:** ... **With it:** ...` bullets under `## In real life` in workflows/README.md."""
+    readme = ROOT / "workflows" / "README.md"
+    if not readme.exists():
+        return {}
+    section = re.search(r"^## In real life\s*$(.*?)(?=^## |\Z)", readme.read_text(encoding="utf-8"), re.M | re.S)
+    if not section:
+        return {}
+    return {m.group(1): m.group(2).strip()
+            for m in re.finditer(r"^- `([^`]+\.ya?ml)`:\s*(.+)$", section.group(1), re.M)}
+
+
 def workflow_pages():
     rows = workflow_rows()
+    scenarios = workflow_scenarios()
     out = []
     for path in sorted((ROOT / "workflows").glob("*.y*ml")):
         text = path.read_text(encoding="utf-8")
@@ -327,6 +340,7 @@ def workflow_pages():
             "file": path.name,
             "title": name.group(1).strip().strip("\"'") if name else path.stem,
             "what": rows.get(path.name, "").replace("`", ""),
+            "scenario": scenarios.get(path.name, ""),
             "events": events,
             "href": f"/workflows/{slug(path.stem)}/",
             "slug": slug(path.stem),
@@ -340,12 +354,15 @@ def workflow_pages():
 def render_workflow(f):
     chips = "".join(f'<span class="nb-chip">on: {html.escape(e)}</span>' for e in f["events"])
     fence = "````" if "```" in f["yaml"] else "```"
+    # "**Without it:** ... **With it:** ..." on one line becomes two paragraphs.
+    scenario = ("\n## In real life\n\n" + re.sub(r"\s+(\*\*With it:\*\*)", r"\n\n\1", f["scenario"]) + "\n"
+                if f["scenario"] else "")
     body = f"""<div class="nb-skill-head" data-pagefind-ignore>
 <div class="nb-chips"><span class="nb-chip">GITHUB_TOKEN only</span>{chips}</div>
 </div>
 
 {f["what"]}
-
+{scenario}
 ## Install
 
 ```bash

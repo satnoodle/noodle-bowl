@@ -10,6 +10,12 @@ metadata:
 
 Red build → one-sentence cause → smallest fix. No guessing, no "flaky" without proof.
 
+## In real life
+
+**Without it:** your pull request shows a red X. You open the log, scroll through two thousand lines, and twenty minutes later find out one test broke because you renamed a function.
+
+**With it:** you ask "why did CI fail?" and get one sentence back: the test in `tests/test_upload.py` still calls the old name. The agent fixes that one line, pushes, and the check turns green.
+
 ## When to use
 
 - A pull request's CI run is red and you want the cause, not a log dump.

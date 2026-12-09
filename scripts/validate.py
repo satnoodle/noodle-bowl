@@ -75,7 +75,7 @@ def check_skill(path, seen):
             err(path, "license is required in a public repo (e.g. 'license: MIT')")
         if str(meta.get("internal", "")).lower() == "true":
             err(path, "internal skills (metadata.internal: true) can't ship in a public repo")
-        for section in ("When to use", "When not to use"):
+        for section in ("In real life", "When to use", "When not to use"):
             if not re.search(rf"^##\s+{section}\s*$", body, re.M | re.I):
                 err(path, f"missing a '## {section}' section")
 
@@ -116,7 +116,7 @@ HOOK_AGENTS = {
     "codex.json": ("hooks", "PreToolUse"),
     "copilot.json": ("hooks", "preToolUse"),
 }
-HOOK_SECTIONS = ("Works with", "Install", "Safety", "Limits")
+HOOK_SECTIONS = ("In real life", "Works with", "Install", "Safety", "Limits")
 
 
 def check_hooks():
@@ -226,6 +226,18 @@ def check_changelog(version):
         err(path, f"latest release {m.group(1)} doesn't match plugin version {version} in marketplace.json")
 
 
+def check_workflow_scenarios():
+    """Every workflow template gets a plain-language example in workflows/README.md."""
+    readme = ROOT / "workflows" / "README.md"
+    if not readme.exists():
+        return
+    section = re.search(r"^## In real life\s*$(.*?)(?=^## |\Z)", readme.read_text(encoding="utf-8"), re.M | re.S)
+    listed = set(re.findall(r"^- `([^`]+\.ya?ml)`:\s*\*\*Without it:\*\*.+\*\*With it:\*\*", section.group(1), re.M)) if section else set()
+    for path in sorted((ROOT / "workflows").glob("*.y*ml")):
+        if path.name not in listed:
+            err(readme, f"add a '- `{path.name}`: **Without it:** ... **With it:** ...' line under '## In real life'")
+
+
 def main():
     files = skill_files()
     if not files:
@@ -234,6 +246,7 @@ def main():
     for path in files:
         check_skill(path, seen)
     hooks = check_hooks()
+    check_workflow_scenarios()
     version = check_catalog()
     check_changelog(version)
     if build_index.updated(build_index.README.read_text(encoding="utf-8")) != build_index.README.read_text(encoding="utf-8"):
