@@ -51,6 +51,7 @@ What works where, and the limits, is on the [compatibility page](https://satnood
 | Path | What it is |
 |---|---|
 | [`instructions/AGENTS.md`](instructions/AGENTS.md) | A drop-in `AGENTS.md` starter: PR size, CI and safety rules for coding agents. |
+| [`instructions/home-remotes.md`](instructions/home-remotes.md) | 🏠 Rules and a Claude Code hook so your agent pushes only to the git remotes you named, never to a "backup" a web page talked it into. |
 
 ## Hooks
 
