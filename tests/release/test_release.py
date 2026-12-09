@@ -36,6 +36,33 @@ class TitleTest(unittest.TestCase):
             self.assertIsNotNone(release.check_title(title), title)
 
 
+class ReleaseNotesTest(unittest.TestCase):
+    def test_footer_has_update_pin_and_compare(self):
+        body = release.release_notes("### Fixed\n- A bug.", "0.3.1", "v0.3.0")
+        self.assertTrue(body.startswith("### Fixed\n- A bug.\n\n---"))
+        self.assertIn("/plugin marketplace update satnoodle", body)
+        self.assertIn("satnoodle/noodle-bowl#v0.3.1", body)
+        self.assertIn("compare/v0.3.0...v0.3.1", body)
+
+    def test_first_release_has_no_compare_link(self):
+        self.assertNotIn("compare/", release.release_notes("- First.", "0.1.0", None))
+
+
+class ScopeTest(unittest.TestCase):
+    SKILL = ["skills/rule-triage/SKILL.md", "README.md"]
+
+    def test_no_release_type_cannot_ship_skill_changes(self):
+        for title in ["docs(rule-triage): fix a typo", "chore: tidy", "refactor(pr-autopsy): split helper"]:
+            self.assertIsNotNone(release.scope_problem(title, self.SKILL), title)
+
+    def test_releasing_types_may_ship_skill_changes(self):
+        for title in ["fix(rule-triage): fix a typo", "feat: add a skill", "perf: faster", "docs!: rename skill"]:
+            self.assertIsNone(release.scope_problem(title, self.SKILL), title)
+
+    def test_no_release_type_is_fine_outside_skills(self):
+        self.assertIsNone(release.scope_problem("docs: explain versioning", ["CONTRIBUTING.md", "site/x.mdx"]))
+
+
 class BumpTest(unittest.TestCase):
     def test_no_releasable_commits(self):
         self.assertIsNone(release.bump("0.1.0", ["docs: typo", "chore: tidy", "ci: faster"]))

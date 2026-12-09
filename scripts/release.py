@@ -8,6 +8,7 @@ tags and publishes the GitHub release. Nobody bumps versions by hand.
 
     python scripts/release.py check-title "feat(skills): add pr-autopsy"
     python scripts/release.py check-pr origin/main
+    python scripts/release.py check-scope "docs: fix a typo" origin/main
     python scripts/release.py plan              # prints the next version, or nothing
     python scripts/release.py apply 0.3.0 notes.md
 
@@ -37,6 +38,15 @@ RELEASE_AS = re.compile(r"^Release-As: v?(\d+\.\d+\.\d+)\s*$", re.M)
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 UNRELEASED = re.compile(r"^## \[Unreleased\][ \t]*\n(?P<body>.*?)(?=^## \[|\Z)", re.M | re.S)
 MAX_TITLE = 100
+REPO = "satnoodle/noodle-bowl"
+# Files that ship in the plugin. Installed copies only update when the version
+# goes up, so a change here must use a type that releases.
+SHIPPED = ("skills/",)
+RELEASE_FOOTER = """
+**Update:** `/plugin marketplace update satnoodle` in Claude Code. Codex and Copilot read the same catalog, see [Install](https://github.com/{repo}#install).
+
+**Pin this version:** `/plugin marketplace add {repo}#v{version}`.
+"""
 
 
 # ------------------------------------------------------------------ parsing
@@ -133,6 +143,28 @@ def cut_changelog(text, version, date, fallback=""):
     return text[:m.start()] + section + text[m.end():].lstrip("\n"), notes
 
 
+def release_notes(notes, version, previous_tag):
+    """GitHub release body: the changelog notes plus how to update, pin and compare."""
+    footer = RELEASE_FOOTER.format(repo=REPO, version=version).strip()
+    if previous_tag:
+        footer += f"\n\n**Full changelog:** https://github.com/{REPO}/compare/{previous_tag}...v{version}"
+    return f"{notes.strip()}\n\n---\n\n{footer}\n"
+
+
+def scope_problem(title, changed):
+    """Error when a no-release title would ship files that installed copies never receive."""
+    kind, breaking, _ = parse(title)
+    if breaking or kind in PATCH_TYPES or kind == "feat":
+        return None
+    shipped = [p for p in changed if p.startswith(SHIPPED)]
+    if not shipped:
+        return None
+    more = " and more" if len(shipped) > 3 else ""
+    return (f"this PR changes {', '.join(shipped[:3])}{more}, which ship in the plugin, but a '{kind}' title "
+            f"doesn't release. Installed copies only update when the version goes up. "
+            f"Use 'fix' for a wording or behaviour fix, or 'feat' for something new.")
+
+
 def latest_release(text):
     m = re.search(r"^## \[(\d+\.\d+\.\d+)\]", text, re.M)
     return m[1] if m else None
@@ -185,7 +217,7 @@ def apply(version, notes_path):
     CHANGELOG.write_text(text, encoding="utf-8")
     CATALOG.write_text(set_catalog_version(CATALOG.read_text(encoding="utf-8"), version), encoding="utf-8")
     with open(notes_path, "w", encoding="utf-8") as f:
-        f.write(notes + "\n")
+        f.write(release_notes(notes, version, tag))
 
 
 def check_pr(base):
@@ -215,6 +247,13 @@ def main(argv):
         for p in problems:
             print(f"::error::{p}")
         return 1 if problems else 0
+    if cmd == "check-scope" and len(args) == 2:
+        changed = git("diff", "--name-only", f"{args[1]}...HEAD").split()
+        problem = scope_problem(args[0], changed)
+        if problem:
+            print(f"::error::{problem}")
+            return 1
+        return 0
     if cmd == "plan" and not args:
         print(plan() or "")
         return 0

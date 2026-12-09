@@ -29,6 +29,12 @@ jobs:
         run: python scripts/release.py check-title "$TITLE"
       - name: Versions are left to the release workflow
         run: python scripts/release.py check-pr "origin/${{ github.base_ref }}"
+      # Installed plugins only update when the version goes up, so a skill
+      # change under a no-release type (docs, chore, ...) would never reach anyone.
+      - name: Skill changes use a releasing type
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python scripts/release.py check-scope "$TITLE" "origin/${{ github.base_ref }}"
 
   validate:
     name: Validate skills
