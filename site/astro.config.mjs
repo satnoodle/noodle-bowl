@@ -17,7 +17,7 @@ export default defineConfig({
 		starlight({
 			title: 'noodle-bowl',
 			description:
-				'Agent ingredients for Claude Code, Codex and GitHub Copilot: skills, drop-in agent instructions and GitHub workflows. Copy one folder, get one trick.',
+				'Agent ingredients for Claude Code, Codex and GitHub Copilot: skills, drop-in agent instructions, hooks and GitHub workflows. Copy one folder, get one trick.',
 			logo: { src: './src/assets/bowl.svg', alt: '' },
 			favicon: '/favicon.svg',
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/satnoodle/noodle-bowl' }],
@@ -57,6 +57,10 @@ export default defineConfig({
 						{ label: 'All instructions', slug: 'instructions' },
 						{ autogenerate: { directory: 'instructions' } },
 					],
+				},
+				{
+					label: 'Hooks',
+					items: [{ label: 'All hooks', slug: 'hooks' }, { autogenerate: { directory: 'hooks' } }],
 				},
 				{
 					label: 'Workflows',

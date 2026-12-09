@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/satnoodle/noodle-bowl/actions/workflows/ci.yml/badge.svg)](https://github.com/satnoodle/noodle-bowl/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-orange)
 
-**A bowl of agent ingredients.** Three kinds, each as important as the others: **skills** that teach your coding agent new tricks, **instructions** that keep agents on your house rules, and **workflows**: GitHub Actions that test, merge and release your work on autopilot.
+**A bowl of agent ingredients.** Four kinds, each as important as the others: **skills** that teach your coding agent new tricks, **instructions** that keep agents on your house rules, **hooks** that check what the agent is about to do before it does it, and **workflows**: GitHub Actions that test, merge and release your work on autopilot.
 
 Every piece is a single folder you can copy into your own setup. Browse them all on the [docs site](https://satnoodle.github.io/noodle-bowl/).
 
@@ -52,6 +52,15 @@ What works where, and the limits, is on the [compatibility page](https://satnood
 |---|---|
 | [`instructions/AGENTS.md`](instructions/AGENTS.md) | A drop-in `AGENTS.md` starter: PR size, CI and safety rules for coding agents. |
 
+## Hooks
+
+Hooks run a small script on your agent's tool calls, so a rule holds even when the agent forgets it. Each hook is one folder: the script, a config snippet for Claude Code, Codex and Copilot, and a README. They are never installed by the plugin: read the script, then copy it.
+
+| Path | What it is |
+|---|---|
+| [`hooks/shell-guard`](hooks/shell-guard/README.md) | 🛡️ Blocks shell commands that destroy work: wiping whole folders, force-pushing, `git reset --hard`, `--no-verify`, piping a download into a shell. |
+| [`hooks/protect-files`](hooks/protect-files/README.md) | 🔒 Keeps edit tools off secrets, lockfiles and `.git/`, plus any paths you list in `.protected-paths`. |
+
 ## Workflows
 
 | Path | What it is |
@@ -66,6 +75,7 @@ skills/<name>/SKILL.md      one folder per skill (plus optional scripts/, refere
 tests/<name>/               tests for a skill's helpers, kept out of what you install
 template/SKILL.template.md  start here for a new skill
 instructions/               drop-in agent rules files
+hooks/<name>/               one folder per hook: script, README, claude.json, codex.json, copilot.json
 workflows/                  copy-paste GitHub Actions
 .claude-plugin/             plugin catalog for Claude Code, Codex and Copilot
 scripts/validate.py         the checks CI runs on every PR

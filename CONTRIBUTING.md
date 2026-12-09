@@ -19,6 +19,34 @@ Thanks for adding to the bowl. Every piece here is small, copyable and checked b
 
 Your skill gets its own page on the docs site automatically, built from its `SKILL.md`. To preview it, run `npm ci && npm run dev` in `site/`.
 
+## Add a hook
+
+A hook runs code on someone else's machine every time their agent calls a tool, so it gets the strictest review of anything here.
+
+1. Create `hooks/<your-hook>/` (lowercase with hyphens) with:
+   - `<your-hook>.py` (or `.sh`): one script that serves Claude Code, Codex and Copilot. Read the tool call from stdin. Claude Code and Codex send `tool_name` and `tool_input`; Copilot's camelCase events send `toolName` and `toolArgs` (a JSON string). To block, print the reason to stderr and exit 2 for Claude Code and Codex, and print `{"permissionDecision": "deny", "permissionDecisionReason": "..."}` and exit 0 for Copilot.
+   - `claude.json`, `codex.json` and `copilot.json`: the config snippet for `.claude/settings.json`, `.codex/hooks.json` and `.github/hooks/<your-hook>.json`, each running the script from `.agents/hooks/`.
+   - `README.md` that starts `# <your-hook>` and has `Works with`, `Install`, `Safety` and `Limits` sections.
+2. Check the agents' current hook docs ([Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://developers.openai.com/codex/hooks), [Copilot](https://docs.github.com/en/copilot/reference/hooks-reference)) for event names, payload fields and tool names before you write the matcher.
+3. Put tests in `tests/<your-hook>/` that feed the script real payloads in both shapes, and cover what it allows as well as what it blocks.
+4. Add a row to the Hooks table in `README.md`, run `python scripts/validate.py`, and add a line under `## [Unreleased]` in `CHANGELOG.md`.
+
+Never add `hooks/hooks.json` or a root `hooks.json`: the plugin would then load every hook for everyone who installs it. `validate.py` refuses both.
+
+### Hook safety checklist
+
+Every hook PR must meet all of these, and the reviewer checks each one:
+
+- [ ] Standard library only (Python 3.8+ or POSIX shell). No installs, no downloads.
+- [ ] No network calls, no secrets, no telemetry.
+- [ ] Reads only stdin and files the README names. Writes nothing unless that is the whole point, and the README says where.
+- [ ] Never runs, `eval`s or shells out with the command or path it is checking.
+- [ ] Fails open on input it doesn't understand (exit 0, no output), so a broken hook never locks anyone out. Say so in `Safety`.
+- [ ] Finishes well under its `timeout` (10 seconds or less for a pre-tool check).
+- [ ] Every block message says why and what to do instead.
+- [ ] Paths in the config snippets are quoted.
+- [ ] Original work: never copy another project's hook.
+
 ## Add an instruction or workflow
 
 - Instructions go in `instructions/` as a single drop-in Markdown file, with a one-line comment at the top saying where to put it.
@@ -43,9 +71,9 @@ The minimum lives in the `skill-eval` job in `.github/workflows/ci.yml`. Change 
 
 ## Pull requests
 
-- One skill, instruction or workflow per PR.
+- One skill, instruction, hook or workflow per PR.
 - Title it as a [Conventional Commit](https://www.conventionalcommits.org): `type(scope): summary`, for example `feat(skills): add ci-autopsy` or `fix(rule-triage): skip code fences`. CI rejects any other title, and the title becomes the squash commit that decides the next version.
-- Label it `skill`, `instructions` or `workflow` so it's easy to find.
+- Label it `skill`, `instructions`, `hook` or `workflow` so it's easy to find.
 - CI must be green. Nothing that needs a secret or a paid service.
 
 ## Versioning
@@ -54,7 +82,7 @@ noodle-bowl follows [Semantic Versioning](https://semver.org). People install it
 
 | PR title type | Use it for | Release |
 |---|---|---|
-| `feat` | A new skill, instruction or workflow, or a new option in one | minor |
+| `feat` | A new skill, instruction, hook or workflow, or a new option in one | minor |
 | `fix`, `perf`, `revert` | A bug fix, or a wording fix that keeps the same behaviour and triggers | patch |
 | `feat!`, `fix!` (any type with `!`) | A breaking change, see below | major |
 | `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `style` | Anything that doesn't change what users install | none |
@@ -65,6 +93,7 @@ Mark the title with `!` (or add a `BREAKING CHANGE:` line to the PR description)
 
 - **Skills:** renaming or removing a skill, removing or renaming a helper script or its flags, or changing a `description` so the skill stops loading for requests it used to handle.
 - **Instructions:** removing a rules file, or changing a rule so an agent following it does the opposite of before.
+- **Hooks:** removing or renaming a hook or its script, removing an environment variable it reads, or blocking something it used to allow without a way to turn the new rule off.
 - **Workflows:** removing a template, renaming its jobs (people pin them as required checks), or needing new permissions, inputs or a secret.
 - **Install:** changing the plugin or marketplace name, or the folder layout that `npx skills add` and `/plugin install` read.
 
