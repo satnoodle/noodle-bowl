@@ -53,6 +53,7 @@ What works where, and the limits, is on the [compatibility page](https://satnood
 | Path | What it is |
 |---|---|
 | [`workflows/`](workflows/) | Copy-paste GitHub Actions: CI with link checks, safe auto-merge on green, weekly link checks and tagged releases. |
+| [`workflows/skill-gate.yml`](workflows/skill-gate.yml) | 🚧 A pull request check that makes someone read every skill before it lands, and blocks files nobody can review in a diff. |
 
 ## Repo layout
 
