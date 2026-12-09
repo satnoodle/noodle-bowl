@@ -9,6 +9,9 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+### Added
+- Hooks, a fourth kind of ingredient: one folder per hook with a single script and a config snippet each for Claude Code, Codex and GitHub Copilot. First two: `shell-guard` (blocks recursive deletes of whole folders, force-pushes, `git reset --hard`, `git clean -f`, `--no-verify`, piping downloads into a shell, `chmod 777` and disk wipes) and `protect-files` (keeps edit tools off secrets, lockfiles, `.git/` and paths listed in `.protected-paths`). Hooks get a docs page each, and `validate.py` checks their layout and refuses a `hooks.json` the plugin would load.
+
 ## [1.0.0] - 2026-12-09
 
 ### Added

@@ -2,8 +2,8 @@
 
     python scripts/build_docs.py
 
-Reads skills/*/SKILL.md, instructions/*.md, workflows/*.yml, CHANGELOG.md and
-CONTRIBUTING.md and writes Markdown pages plus a catalog.json into site/.
+Reads skills/*/SKILL.md, instructions/*.md, hooks/*/, workflows/*.yml,
+CHANGELOG.md and CONTRIBUTING.md and writes Markdown pages plus a catalog.json into site/.
 Everything it writes is gitignored, so the site can never drift from the repo:
 `npm run build` in site/ runs this first, every time.
 """
@@ -23,7 +23,7 @@ DOCS = SITE / "src" / "content" / "docs"
 DATA = SITE / "src" / "generated"
 # Must match `base` in site/astro.config.mjs. Markdown links aren't rebased by Astro.
 BASE = "/" + os.environ.get("DOCS_BASE", "/noodle-bowl").strip("/")
-GENERATED_DIRS = ("skills", "instructions", "workflows")
+GENERATED_DIRS = ("skills", "instructions", "hooks", "workflows")
 GENERATED_FILES = ("changelog.md", "contributing.md")
 
 LINK = re.compile(r"(\]\()([^)\s]+)(\))")
@@ -91,6 +91,9 @@ def site_page_for(rel):
     m = re.match(r"^instructions/([^/]+)\.md$", rel)
     if m:
         return f"/instructions/{slug(m.group(1))}/"
+    m = re.match(r"^hooks/([^/]+)/(README\.md)?$", rel)
+    if m:
+        return f"/hooks/{m.group(1)}/"
     m = re.match(r"^workflows/([^/]+)\.ya?ml$", rel)
     if m:
         return f"/workflows/{slug(m.group(1))}/"
@@ -237,6 +240,60 @@ curl -fsSL {i["raw"]} -o AGENTS.md
     return fm + "\n" + header + i["body"].lstrip()
 
 
+# ----------------------------------------------------------------- hooks
+
+AGENT_FILES = (("claude.json", "Claude Code", ".claude/settings.json"),
+               ("codex.json", "Codex", ".codex/hooks.json"),
+               ("copilot.json", "Copilot", ".github/hooks/{name}.json"))
+
+
+def hook_pages():
+    out = []
+    for folder in sorted(p for p in (ROOT / "hooks").glob("*") if p.is_dir()):
+        name = folder.name
+        heading, body = split_h1((folder / "README.md").read_text(encoding="utf-8"))
+        emoji = heading.replace(name, "", 1).strip() if heading and heading.startswith(name) else ""
+        script = next(p for p in (folder / f"{name}.py", folder / f"{name}.sh") if p.exists())
+        claude = json.loads((folder / "claude.json").read_text(encoding="utf-8"))
+        events = [f'{event} on {(group.get("matcher") or "every tool").replace("|", ", ")}'
+                  for event, groups in claude["hooks"].items() for group in groups]
+        configs = [{"file": f, "agent": agent, "target": target.format(name=name),
+                    "text": (folder / f).read_text(encoding="utf-8")} for f, agent, target in AGENT_FILES]
+        out.append({
+            "name": name,
+            "emoji": emoji or "🪝",
+            "what": re.split(r"(?<=[.!?])\s+", first_paragraph(body), maxsplit=1)[0],
+            "events": events,
+            "script": script.name,
+            "href": f"/hooks/{name}/",
+            "source": f"{REPO}/tree/main/hooks/{name}",
+            "edit": f"{REPO}/edit/main/hooks/{name}/README.md",
+            "code": script.read_text(encoding="utf-8"),
+            "configs": configs,
+            "body": rewrite_links(body, folder),
+        })
+    return out
+
+
+def render_hook(h):
+    chips = "".join(f'<span class="nb-chip">{html.escape(e)}</span>' for e in h["events"])
+    chips += '<span class="nb-chip">Claude Code · Codex · Copilot</span>'
+    lang = "python" if h["script"].endswith(".py") else "bash"
+    files = [f'```{lang} title=".agents/hooks/{h["script"]}"\n{h["code"].rstrip()}\n```']
+    files += [f'```json title="{c["target"]}"\n{c["text"].rstrip()}\n```' for c in h["configs"]]
+    header = f"""<div class="nb-skill-head" data-pagefind-ignore>
+<div class="nb-chips">{chips}</div>
+<p class="nb-when"><strong>Runs code on every matching tool call.</strong> Read the script below before you install it.</p>
+<p><a href="{h["source"]}">Browse the source on GitHub →</a></p>
+</div>
+
+"""
+    source = "\n\n## The files\n\n" + "\n\n".join(files) + "\n"
+    fm = frontmatter(title=h["name"], description=h["what"], editUrl=h["edit"],
+                     sidebar={"label": f'{h["emoji"]} {h["name"]}'})
+    return fm + "\n" + header + h["body"].strip() + source
+
+
 # ------------------------------------------------------------- workflows
 
 def workflow_rows():
@@ -320,6 +377,7 @@ def version():
 
 def main():
     skills, instructions, workflows = skill_pages(), instruction_pages(), workflow_pages()
+    hooks = hook_pages()
 
     for d in GENERATED_DIRS:
         clean_dir(DOCS / d)
@@ -329,13 +387,15 @@ def main():
         (DOCS / "skills" / f'{s["name"]}.md').write_text(render_skill(s), encoding="utf-8")
     for i in instructions:
         (DOCS / "instructions" / f'{i["slug"]}.md').write_text(render_instruction(i), encoding="utf-8")
+    for h in hooks:
+        (DOCS / "hooks" / f'{h["name"]}.md').write_text(render_hook(h), encoding="utf-8")
     for f in workflows:
         (DOCS / "workflows" / f'{f["slug"]}.md').write_text(render_workflow(f), encoding="utf-8")
 
     (DOCS / "changelog.md").write_text(
         repo_doc("CHANGELOG.md", "Changelog", "Every release of noodle-bowl, newest first."), encoding="utf-8")
     (DOCS / "contributing.md").write_text(
-        repo_doc("CONTRIBUTING.md", "Contributing", "Add a skill, instruction or workflow to the bowl."), encoding="utf-8")
+        repo_doc("CONTRIBUTING.md", "Contributing", "Add a skill, instruction, hook or workflow to the bowl."), encoding="utf-8")
 
     strip = lambda items, *keys: [{k: v for k, v in it.items() if k not in keys} for it in items]
     catalog = {
@@ -344,11 +404,12 @@ def main():
         "repo": REPO,
         "skills": strip(skills, "body"),
         "instructions": strip(instructions, "body"),
+        "hooks": strip(hooks, "body", "code", "configs"),
         "workflows": strip(workflows, "yaml"),
     }
     (DATA / "catalog.json").write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    print(f"docs: {len(skills)} skills, {len(instructions)} instructions, "
+    print(f"docs: {len(skills)} skills, {len(instructions)} instructions, {len(hooks)} hooks, "
           f"{len(workflows)} workflows, v{catalog['version']}")
     return 0
 

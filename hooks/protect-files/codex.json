@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.agents/hooks/protect-files.py\"",
+            "timeout": 10,
+            "statusMessage": "Checking the edit with protect-files"
+          }
+        ]
+      }
+    ]
+  }
+}

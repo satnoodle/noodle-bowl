@@ -10,6 +10,7 @@ const { title = data.title, tagline } = data.hero || {};
 const counts = [
 	{ n: catalog.skills.length, label: catalog.skills.length === 1 ? 'skill' : 'skills', tone: 'yellow', href: '/skills/' },
 	{ n: catalog.instructions.length, label: catalog.instructions.length === 1 ? 'instruction' : 'instructions', tone: 'pink', href: '/instructions/' },
+	{ n: catalog.hooks.length, label: catalog.hooks.length === 1 ? 'hook' : 'hooks', tone: 'yolk', href: '/hooks/' },
 	{ n: catalog.workflows.length, label: catalog.workflows.length === 1 ? 'workflow' : 'workflows', tone: 'green', href: '/workflows/' },
 ];
 ---
@@ -58,5 +59,6 @@ const counts = [
 		<span class="nb-tag nb-tag-a">skills</span>
 		<span class="nb-tag nb-tag-b">instructions</span>
 		<span class="nb-tag nb-tag-c">workflows</span>
+		<span class="nb-tag nb-tag-d">hooks</span>
 	</div>
 </section>

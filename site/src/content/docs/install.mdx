@@ -62,11 +62,12 @@ mkdir -p ~/.claude/skills && cp -r noodle-bowl/skills/* ~/.claude/skills/   # Cl
 `.agents/skills/` in a repo is read by both Codex and Copilot. Add `.claude/skills/` (a copy or a symlink) and Claude Code reads the same skills too.
 </Aside>
 
-## Instructions and workflows
+## Instructions, hooks and workflows
 
 These aren't installed, they're copied. Each page has a one-line `curl` that drops the file where it belongs:
 
 - [Instructions](/noodle-bowl/instructions/) go in your repo root as `AGENTS.md`. Codex and Copilot read it directly. For Claude Code, add a `CLAUDE.md` whose only line is `@AGENTS.md`.
+- [Hooks](/noodle-bowl/hooks/) go in `.agents/hooks/`, plus a small config entry for each agent. The plugin never installs them, because they run code: read the script first.
 - [Workflows](/noodle-bowl/workflows/) go in `.github/workflows/`. They're plain GitHub Actions and don't depend on any agent.
 
 <Aside type="tip" title="Nothing to configure">

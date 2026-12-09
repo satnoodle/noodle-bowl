@@ -8,7 +8,7 @@ This file is the single source of truth for Claude Code, Codex and GitHub Copilo
 
 ## What this repo is
 
-Public, copy-paste agent ingredients for Claude Code, Codex, GitHub Copilot and other agents: **skills** (`skills/`), drop-in **instructions** (`instructions/`) and GitHub **workflows** (`workflows/`). Everything here must be useful to a stranger and safe to publish.
+Public, copy-paste agent ingredients for Claude Code, Codex, GitHub Copilot and other agents: **skills** (`skills/`), drop-in **instructions** (`instructions/`), agent **hooks** (`hooks/`) and GitHub **workflows** (`workflows/`). Everything here must be useful to a stranger and safe to publish.
 
 ## Layout
 
@@ -18,6 +18,7 @@ Public, copy-paste agent ingredients for Claude Code, Codex, GitHub Copilot and 
 | `tests/<name>/` | Tests for a skill's helpers, kept outside the skill so installs stay lean. `tests/release/` and `tests/sync-agent-files/` test the scripts of the same name. |
 | `template/SKILL.template.md` | Start new skills from this. It isn't named `SKILL.md`, so skill installers don't pick it up as a skill. |
 | `instructions/` | Drop-in rules files for other repos. |
+| `hooks/<name>/` | One agent hook per folder: the script, `claude.json`, `codex.json`, `copilot.json` and a README. Copied by hand, never installed by the plugin. |
 | `workflows/` | Copy-paste GitHub Actions templates. `.github/workflows/` runs this repo's own CI. |
 | `scripts/validate.py` | Checks skill spec, plugin catalog, changelog and README index. |
 | `scripts/build_index.py` | Regenerates the README skills table. |
@@ -43,6 +44,10 @@ python scripts/build_index.py
 
 Add a line under `## [Unreleased]` in `CHANGELOG.md`.
 
+## Adding or changing a hook
+
+Hooks run code on every matching tool call in someone else's repo. Follow [CONTRIBUTING.md](../CONTRIBUTING.md#add-a-hook) and meet every item of its hook safety checklist: standard library only, no network or secrets, never execute what you inspect, fail open, quick, and tested in both payload shapes (Claude Code and Codex snake_case, Copilot camelCase). Check each agent's current hook docs first. Never add `hooks/hooks.json` or a root `hooks.json`, which would make the plugin install hooks; `validate.py` refuses them.
+
 ## Versioning and releases
 
 Semantic Versioning, enforced in CI and driven by Conventional Commit PR titles. Git tags are the source of truth; `scripts/release.py` keeps `.claude-plugin/marketplace.json` and `CHANGELOG.md` in step with them.
@@ -56,7 +61,7 @@ Semantic Versioning, enforced in CI and driven by Conventional Commit PR titles.
 
 The site at https://satnoodle.github.io/noodle-bowl/ is built from this repo, so never hand-write a page that a source file already covers.
 
-- Skill, instruction, workflow, changelog and contributing pages are generated into `site/src/content/docs/` by `scripts/build_docs.py`. Those paths are gitignored. Change the source (`SKILL.md`, `instructions/*.md`, `workflows/*.yml` plus its row in `workflows/README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`), not the output.
+- Skill, instruction, hook, workflow, changelog and contributing pages are generated into `site/src/content/docs/` by `scripts/build_docs.py`. Those paths are gitignored. Change the source (`SKILL.md`, `instructions/*.md`, `hooks/*/`, `workflows/*.yml` plus its row in `workflows/README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`), not the output.
 - Hand-written pages are the `.mdx` files in `site/src/content/docs/`. Components live in `site/src/components/`, the theme in `site/src/styles/noodle.css`.
 - The shared satnoodle design system is a required dependency. The look comes from its tokens in `site/src/styles/noodle-tokens.css`, a synced copy that must never be edited here. Read [DESIGN.md](../DESIGN.md) before touching the theme.
 - Never hardcode a colour or font in the site's CSS, components, pages or SVG: use `var(--nd-*)` tokens and palette colours. Brand art (`site/public/favicon.svg`, `site/src/assets/bowl.svg`) and any image made for the site or the README, such as a social card, banner or demo screenshot, uses the design system's assets and palette only.

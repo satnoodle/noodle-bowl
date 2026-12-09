@@ -1,12 +1,12 @@
 name: Skill idea
-description: Suggest a skill, instruction or workflow for the bowl
+description: Suggest a skill, instruction, hook or workflow for the bowl
 labels: [idea]
 body:
   - type: dropdown
     id: kind
     attributes:
       label: Kind
-      options: [Skill, Instruction, Workflow]
+      options: [Skill, Instruction, Hook, Workflow]
     validations:
       required: true
   - type: textarea

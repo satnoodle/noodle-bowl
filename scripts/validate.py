@@ -2,7 +2,7 @@
 
 Checks every skills/*/SKILL.md against the Agent Skills format
 (https://agentskills.io/specification) plus this repo's house rules, then
-checks .claude-plugin/marketplace.json, CHANGELOG.md and the README index.
+checks hooks/*/, .claude-plugin/marketplace.json, CHANGELOG.md and the README index.
 
     python scripts/validate.py
 """
@@ -110,6 +110,77 @@ def pathlib_parts(target):
     return target.replace("\\", "/").split("/")
 
 
+HOOK_AGENTS = {
+    # file: (top-level keys it must have, event-name style)
+    "claude.json": ("hooks", "PreToolUse"),
+    "codex.json": ("hooks", "PreToolUse"),
+    "copilot.json": ("hooks", "preToolUse"),
+}
+HOOK_SECTIONS = ("Works with", "Install", "Safety", "Limits")
+
+
+def check_hooks():
+    """Each hooks/<name>/ is one hook: a script, a README and a config snippet per agent.
+
+    Hooks run code on every matching tool call, so they are never installed by the
+    plugin: a hooks/hooks.json (or a root hooks.json) would make Claude Code, Codex
+    and Copilot load them for everyone who installs it. People copy them by hand.
+    """
+    folder = ROOT / "hooks"
+    for auto in (folder / "hooks.json", ROOT / "hooks.json"):
+        if auto.exists():
+            err(auto, "hooks are copied by hand, never installed with the plugin: remove this file")
+    if not folder.is_dir():
+        return 0
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    hooks = sorted(p for p in folder.iterdir() if p.is_dir())
+    for hook in hooks:
+        name = hook.name
+        if not NAME.match(name):
+            err(hook, f"hook folder '{name}' must be lowercase a-z, 0-9 and single hyphens")
+        scripts = [p for p in (hook / f"{name}.py", hook / f"{name}.sh") if p.exists()]
+        if not scripts:
+            err(hook, f"missing the hook script {name}.py or {name}.sh")
+        doc = hook / "README.md"
+        if not doc.exists():
+            err(hook, "missing README.md")
+        else:
+            body = doc.read_text(encoding="utf-8")
+            if not re.match(rf"^# {re.escape(name)}\b", body):
+                err(doc, f"README.md must start with '# {name}'")
+            for section in HOOK_SECTIONS:
+                if not re.search(rf"^##\s+{section}\s*$", body, re.M):
+                    err(doc, f"missing a '## {section}' section")
+            for target in LINK.findall(body):
+                if not re.match(r"^[a-z]+:", target) and not (hook / target).exists():
+                    err(doc, f"link '{target}' points at a file that doesn't exist")
+        for filename, (key, event) in HOOK_AGENTS.items():
+            path = hook / filename
+            if not path.exists():
+                err(hook, f"missing {filename}; every hook ships a snippet for Claude Code, Codex and Copilot")
+                continue
+            try:
+                config = json.loads(path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as e:
+                err(path, f"invalid JSON: {e}")
+                continue
+            events = config.get(key) if isinstance(config, dict) else None
+            if not isinstance(events, dict) or not events:
+                err(path, f"needs a '{key}' object keyed by event name")
+                continue
+            for event_name in events:
+                if event_name[:1] != event[:1]:
+                    err(path, f"event '{event_name}' doesn't use this agent's casing (like '{event}')")
+            if scripts and scripts[0].name not in path.read_text(encoding="utf-8"):
+                err(path, f"doesn't run {scripts[0].name}")
+        for item in tracked(hook):
+            if DEV_JUNK & set(item.relative_to(hook).parts) or item.suffix == ".pyc":
+                err(item, "dev-only file inside a hook folder; tests go in tests/<hook>/")
+        if f"hooks/{name}" not in readme:
+            err(ROOT / "README.md", f"the Hooks table doesn't list hooks/{name}")
+    return len(hooks)
+
+
 def check_catalog():
     path = ROOT / ".claude-plugin" / "marketplace.json"
     if not path.exists():
@@ -162,6 +233,7 @@ def main():
     seen = set()
     for path in files:
         check_skill(path, seen)
+    hooks = check_hooks()
     version = check_catalog()
     check_changelog(version)
     if build_index.updated(build_index.README.read_text(encoding="utf-8")) != build_index.README.read_text(encoding="utf-8"):
@@ -169,7 +241,7 @@ def main():
 
     for e in errors:
         print(e)
-    print(f"checked {len(files)} skills: {'FAIL' if errors else 'ok'}")
+    print(f"checked {len(files)} skills and {hooks} hooks: {'FAIL' if errors else 'ok'}")
     return 1 if errors else 0
 
 

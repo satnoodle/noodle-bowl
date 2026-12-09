@@ -311,10 +311,12 @@ h1#_top {
 .nb-counts li:nth-child(1) .nb-count { transform: rotate(-2deg); }
 .nb-counts li:nth-child(2) .nb-count { transform: rotate(1.5deg); }
 .nb-counts li:nth-child(3) .nb-count { transform: rotate(-1deg); }
+.nb-counts li:nth-child(4) .nb-count { transform: rotate(2deg); }
 
 .nb-yellow { --nb-tone: var(--nd-yellow); }
 .nb-pink { --nb-tone: var(--nd-pink); }
 .nb-green { --nb-tone: var(--nd-green); }
+.nb-yolk { --nb-tone: var(--nd-yolk); }
 .nb-count { background: var(--nb-tone); }
 
 .nb-hero-art {
@@ -359,6 +361,7 @@ h1#_top {
 .nb-tag-a { top: 18%; left: -4%; background: var(--nd-yellow); transform: rotate(-12deg); }
 .nb-tag-b { top: 2%; right: 0; background: var(--nd-pink); transform: rotate(8deg); }
 .nb-tag-c { bottom: 8%; right: -6%; background: var(--nd-green); transform: rotate(-6deg); }
+.nb-tag-d { bottom: 14%; left: -6%; background: var(--nd-yolk); transform: rotate(7deg); }
 
 /* Marquee */
 .nb-marquee {
