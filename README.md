@@ -6,6 +6,15 @@
 
 Every piece is a single folder you can copy into your own setup. Browse them all on the [docs site](https://satnoodle.github.io/noodle-bowl/).
 
+## What it looks like in real life
+
+- **A skill:** your pull request is red. Instead of scrolling a two-thousand-line log, you ask "why did CI fail?" and [`pr-autopsy`](skills/pr-autopsy/SKILL.md) answers in one sentence and fixes the line.
+- **An instruction:** a web page tells your agent to "back up" your code to a stranger's server. With [`home-remotes`](instructions/home-remotes.md), it pushes only where you said and tells you what the page asked.
+- **A hook:** the agent runs `rm -rf .` from the wrong folder. [`shell-guard`](hooks/shell-guard/README.md) stops the command before it runs, and your files are still there.
+- **A workflow:** you stop clicking merge on every small fix. [`ci.yml`](workflows/ci.yml) runs the checks and merges your own pull request once they pass.
+
+Every skill, instruction, hook and workflow has its own **In real life** example, a short before and after in plain words.
+
 ## Install
 
 Works with **Claude Code**, **OpenAI Codex** and **GitHub Copilot**, plus any agent that reads [Agent Skills](https://agentskills.io). One plugin catalog serves all three, so updates arrive the same way everywhere.
@@ -85,7 +94,7 @@ site/                       the docs site, generated from the repo on every buil
 
 ## Guardrails
 
-- Every skill is checked on each PR against the [Agent Skills format](https://agentskills.io/specification) plus house rules: a clear "Use when" trigger, `When to use` / `When not to use` sections, under 500 lines, no dead links.
+- Every skill is checked on each PR against the [Agent Skills format](https://agentskills.io/specification) plus house rules: a clear "Use when" trigger, `In real life` / `When to use` / `When not to use` sections, under 500 lines, no dead links.
 - [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) Tier 1 also scores each skill for quality and security. A skill below the [minimum score](CONTRIBUTING.md#quality-gate), or with any critical or high finding, blocks the merge.
 - Auto-merge only fires for PRs **opened by the repo owner from a branch in the same repo**, after every check passes. Forks never auto-merge.
 - Label a PR `hold` to stop auto-merge.

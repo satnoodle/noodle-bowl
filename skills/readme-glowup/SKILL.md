@@ -16,6 +16,12 @@ What makes it different from "write me a nice README":
 - **Nothing invented.** Every quickstart command is checked against the target repo's own manifests (npm, Python, Cargo, Make) and files. No made-up stats, badges, benchmarks or quotes.
 - **Nothing lost.** It only reorders and tightens the top. Every section below the fold stays.
 
+## In real life
+
+**Without it:** someone lands on your project, sees three paragraphs about the architecture and a row of twelve badges, and leaves without learning what it does.
+
+**With it:** the top of the page says what the project does in one sentence, shows a short demo, and gives three commands that really work in your repo. A score shows the change, for example 35 out of 100 before and 90 after.
+
 ## When to use
 
 - "Make my README better", "polish the README", "punch up the intro", "rewrite the README so people get it".

@@ -10,6 +10,12 @@ metadata:
 
 One or two lines: the problem, and what "done" looks like.
 
+## In real life
+
+**Without it:** one or two plain sentences about a real moment where things go wrong today. No jargon: someone new to coding agents should follow it.
+
+**With it:** the same moment with this skill, and what the person ends up with.
+
 ## When to use
 
 - A concrete situation, in the words a user would say.

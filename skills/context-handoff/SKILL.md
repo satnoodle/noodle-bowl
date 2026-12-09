@@ -19,6 +19,12 @@ Most handoff notes are free text that the next session trusts blindly. This one 
 
 The file lives at `.handoff/HANDOFF.md` by default, a plain Markdown file any agent can read, and is kept out of commits through `.git/info/exclude`.
 
+## In real life
+
+**Without it:** you spend an afternoon chasing a bug with your agent. The chat gets too long, so you start fresh the next morning, and the new session tries the fix you already ruled out and edits the database code you said not to touch.
+
+**With it:** before you stop, the agent writes a one-page note: what's done, what failed and why, the rules you gave it, and the next step. The next morning the new session reads it, notices a teammate pushed two commits overnight, and picks up in the right place.
+
 ## When to use
 
 - The session is long or the context is filling up, and you want to compact, clear or stop.

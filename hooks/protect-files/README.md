@@ -2,6 +2,12 @@
 
 Keeps your coding agent's edit tools off files it should never hand-edit: secrets like `.env` and keys, lockfiles your package manager owns, and anything inside `.git/`. Add your own paths in a `.protected-paths` file.
 
+## In real life
+
+**Without it:** the agent is fixing a login bug and decides to tidy up your `.env` file, overwriting your real keys. Or it edits a lockfile by hand and installs break for everyone on the team.
+
+**With it:** the hook stops any edit to `.env`, lockfiles or `.git/` and tells the agent the file is protected. The agent finds another way or asks you first.
+
 ## What it protects
 
 | Files | Why |

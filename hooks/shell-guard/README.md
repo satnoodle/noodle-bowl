@@ -2,6 +2,12 @@
 
 Stops your coding agent's shell commands that destroy work: wiping whole folders, force-pushing, `git reset --hard`, skipping git hooks or piping a download into a shell. Everything else runs as usual.
 
+## In real life
+
+**Without it:** you ask the agent to clear out the build folder. It runs `rm -rf .` from the wrong place and wipes your whole project, including work you hadn't committed yet.
+
+**With it:** the hook sees a command that would delete a whole folder, stops it before it runs, and tells the agent why. The agent asks you instead, and your files are still there.
+
 ## What it blocks
 
 | Rule id | Blocks | Example |

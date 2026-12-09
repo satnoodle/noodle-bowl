@@ -7,7 +7,7 @@ Thanks for adding to the bowl. Every piece here is small, copyable and checked b
 1. Copy `template/SKILL.template.md` to `skills/<your-skill>/SKILL.md`.
 2. Name it in lowercase with hyphens (`pr-autopsy`, not `PR_Autopsy` or `helper`). The `name` field must match the folder.
 3. Write the `description` as **what it does + when to use it**, in the words people actually type. Agents read only this line when deciding whether to load the skill, so it's the most important sentence you'll write. Example: `Diagnose a failed GitHub Actions run... Use when a PR's CI is red...`
-4. Fill in `When to use`, `When not to use` and `Steps`. Keep `SKILL.md` under 500 lines; put long reference material in `references/` and link it one level deep.
+4. Fill in `In real life`, `When to use`, `When not to use` and `Steps`. `In real life` is a short before and after in plain words: **Without it:** one or two sentences about a real moment that goes wrong today, then **With it:** the same moment with your skill. No jargon; someone new to coding agents should follow it. Keep `SKILL.md` under 500 lines; put long reference material in `references/` and link it one level deep.
 5. Put helper code in `scripts/` and refer to it by a path relative to the skill folder, so it still works after someone installs the skill.
 6. Put tests in `tests/<your-skill>/`, not inside the skill folder, so installs stay lean.
 7. Run the checks and regenerate the README table:
@@ -26,7 +26,7 @@ A hook runs code on someone else's machine every time their agent calls a tool, 
 1. Create `hooks/<your-hook>/` (lowercase with hyphens) with:
    - `<your-hook>.py` (or `.sh`): one script that serves Claude Code, Codex and Copilot. Read the tool call from stdin. Claude Code and Codex send `tool_name` and `tool_input`; Copilot's camelCase events send `toolName` and `toolArgs` (a JSON string). To block, print the reason to stderr and exit 2 for Claude Code and Codex, and print `{"permissionDecision": "deny", "permissionDecisionReason": "..."}` and exit 0 for Copilot.
    - `claude.json`, `codex.json` and `copilot.json`: the config snippet for `.claude/settings.json`, `.codex/hooks.json` and `.github/hooks/<your-hook>.json`, each running the script from `.agents/hooks/`.
-   - `README.md` that starts `# <your-hook>` and has `Works with`, `Install`, `Safety` and `Limits` sections.
+   - `README.md` that starts `# <your-hook>` and has `In real life` (a plain-language before and after), `Works with`, `Install`, `Safety` and `Limits` sections.
 2. Check the agents' current hook docs ([Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://developers.openai.com/codex/hooks), [Copilot](https://docs.github.com/en/copilot/reference/hooks-reference)) for event names, payload fields and tool names before you write the matcher.
 3. Put tests in `tests/<your-hook>/` that feed the script real payloads in both shapes, and cover what it allows as well as what it blocks.
 4. Add a row to the Hooks table in `README.md`, run `python scripts/validate.py`, and add a line under `## [Unreleased]` in `CHANGELOG.md`.
@@ -49,8 +49,8 @@ Every hook PR must meet all of these, and the reviewer checks each one:
 
 ## Add an instruction or workflow
 
-- Instructions go in `instructions/` as a single drop-in Markdown file, with a one-line comment at the top saying where to put it.
-- Workflows go in `workflows/`, must run with only the built-in `GITHUB_TOKEN`, and get a row in `workflows/README.md`.
+- Instructions go in `instructions/` as a single drop-in Markdown file, with a one-line comment at the top saying where to put it, and an `## In real life` section: a plain-language before and after.
+- Workflows go in `workflows/`, must run with only the built-in `GITHUB_TOKEN`, and get a row in `workflows/README.md` plus a `**Without it:** ... **With it:** ...` line under its `In real life` heading.
 
 ## Quality gate
 

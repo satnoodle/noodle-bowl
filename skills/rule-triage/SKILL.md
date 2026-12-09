@@ -16,6 +16,12 @@ Rules files only grow. Old rules stay because nobody remembers why they were add
 | **Keep** | It needs judgment and still matters | Keep it, with a one-line reason (its receipt) |
 | **Cut** | Duplicate, points at a path that no longer exists, or too vague to check | Delete it, or rewrite it so it is concrete |
 
+## In real life
+
+**Without it:** your `CLAUDE.md` has grown to 300 lines over six months. The agent still forgets to run the formatter, two rules say the same thing, and nobody remembers why "never touch `legacy/`" is there.
+
+**With it:** the agent sorts every rule into enforce, keep or cut. "Run the formatter" becomes a check that runs every time, so it no longer needs to be a rule. The repeats and dead rules go, and you're left with a short file you can actually read.
+
 ## When to use
 
 - An agent keeps ignoring rules in `AGENTS.md`, `CLAUDE.md` or `.github/copilot-instructions.md`.
