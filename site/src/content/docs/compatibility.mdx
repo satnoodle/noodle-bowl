@@ -39,7 +39,7 @@ Every pull request to noodle-bowl installs the plugin with the Claude Code, Code
 ## Limits
 
 <Aside type="caution" title="Know before you install">
-- **Helper scripts need a shell.** `pr-autopsy` needs `bash` and the GitHub CLI (`gh`). `rule-triage` needs `python3`. Surfaces that can't run commands, such as Copilot code review and chat on github.com, can still read the skill but can't run its helper.
+- **Helper scripts need a shell.** `pr-autopsy` needs `bash` and the GitHub CLI (`gh`). `rule-triage` needs `python3`, and `context-handoff` needs `python3` and `git`. Surfaces that can't run commands, such as Copilot code review and chat on github.com, can still read the skill but can't run its helper.
 - **Copilot cloud agent and personal skills.** Sessions that run in GitHub Actions don't see skills in your home folder. Commit them to the repo (`.github/skills/` or `.agents/skills/`) instead.
 - **Plugins in Copilot are CLI-first.** The `copilot plugin` commands are for Copilot CLI. Other Copilot surfaces load skills from folders.
 - **IDE support depends on version.** Copilot's skill support in JetBrains and Visual Studio depends on your plugin version. Check GitHub's Copilot feature matrix if a skill doesn't show up.
