@@ -134,5 +134,16 @@ class CatalogTest(unittest.TestCase):
         self.assertRegex(version, release.SEMVER)
 
 
+class RestartTest(unittest.TestCase):
+    def test_drops_release_sections_and_keeps_notes(self):
+        text = "# Changelog\n\nIntro.\n\n## [Unreleased]\n\n- Fresh.\n\n## [0.2.0] - 2026-12-09\n\n- Old.\n"
+        self.assertEqual(release.restart(text), "# Changelog\n\nIntro.\n\n## [Unreleased]\n\n- Fresh.\n")
+        self.assertIsNone(release.latest_release(release.restart(text)))
+
+    def test_refuses_empty_notes(self):
+        with self.assertRaises(ValueError):
+            release.restart("# Changelog\n\n## [Unreleased]\n\n## [0.2.0] - 2026-12-09\n\n- Old.\n")
+
+
 if __name__ == "__main__":
     unittest.main()
