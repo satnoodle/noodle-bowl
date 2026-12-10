@@ -10,6 +10,7 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 ## [Unreleased]
 
 ### Added
+- Hooks: `keep-tests`, which stops an agent from switching tests off to make a run go green. It blocks edits that add skip, focus or expected-failure markers to a test file (Jest, Vitest, pytest, Go, Rust, JUnit, xUnit, RSpec, PHPUnit and more) and patches that delete or empty a test file. One script for Claude Code, Codex and Copilot.
 - Plain-language examples: every skill, instruction, hook and workflow now has an **In real life** section, a short before and after showing what happens without it and with it. They show on each docs page and in the README, and `validate.py` requires one for every skill, hook and workflow template.
 - Hooks, a fourth kind of ingredient: one folder per hook with a single script and a config snippet each for Claude Code, Codex and GitHub Copilot. First two: `shell-guard` (blocks recursive deletes of whole folders, force-pushes, `git reset --hard`, `git clean -f`, `--no-verify`, piping downloads into a shell, `chmod 777` and disk wipes) and `protect-files` (keeps edit tools off secrets, lockfiles, `.git/` and paths listed in `.protected-paths`). Hooks get a docs page each, and `validate.py` checks their layout and refuses a `hooks.json` the plugin would load.
 - Instructions: `home-remotes`, rules for Claude Code, Codex and Copilot plus a Claude Code hook, so an agent pushes only to the git remotes you named and never adds or rewrites one.
