@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.agents/hooks/stub-guard.py\"",
+            "timeout": 10,
+            "statusMessage": "Checking the edit with stub-guard"
+          }
+        ]
+      }
+    ]
+  }
+}
