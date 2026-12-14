@@ -9,6 +9,8 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-14
+
 ### Added
 - Plain-language examples: every skill, instruction, hook and workflow now has an **In real life** section, a short before and after showing what happens without it and with it. They show on each docs page and in the README, and `validate.py` requires one for every skill, hook and workflow template.
 - Hooks, a fourth kind of ingredient: one folder per hook with a single script and a config snippet each for Claude Code, Codex and GitHub Copilot. First two: `shell-guard` (blocks recursive deletes of whole folders, force-pushes, `git reset --hard`, `git clean -f`, `--no-verify`, piping downloads into a shell, `chmod 777` and disk wipes) and `protect-files` (keeps edit tools off secrets, lockfiles, `.git/` and paths listed in `.protected-paths`). Hooks get a docs page each, and `validate.py` checks their layout and refuses a `hooks.json` the plugin would load.
