@@ -9,6 +9,9 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+### Added
+- Workflows: `narrated-comments`, a pull request check that warns on added comments which describe the edit instead of the code ("added a retry here", "now uses the cache", "as requested"). Works on any language with line or block comments, reads the diff only, and fails the check only if you set `FAIL_ON_FINDINGS`.
+
 ## [1.1.0] - 2026-12-14
 
 ### Added
