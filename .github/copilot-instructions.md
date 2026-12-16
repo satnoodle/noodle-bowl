@@ -54,8 +54,8 @@ Semantic Versioning, enforced in CI and driven by Conventional Commit PR titles.
 
 - Title every PR `type(scope): summary`. `feat` is a minor release, `fix`/`perf`/`revert` a patch, `docs`/`refactor`/`test`/`build`/`ci`/`chore`/`style` no release. CI job `conventions` rejects other titles.
 - Add `!` after the type for a breaking change: renaming or removing a skill, helper script or flag; changing a skill `description` so it stops triggering for requests it used to handle; removing an instruction file or reversing a rule; removing a workflow template, renaming its jobs or needing new permissions or secrets; renaming the plugin or changing the install layout. Below `1.0.0` breaking bumps minor. Full rules: [CONTRIBUTING.md](../CONTRIBUTING.md#versioning).
-- Never bump `version` or add a release heading by hand; CI refuses it. Releases are weekly: `release.yml` runs every Monday at 14:00 UTC, bumps from the PR titles merged since the last tag, tags `vX.Y.Z` and publishes the GitHub release. A week with nothing releasable makes no release. To ship sooner, run it by hand from the Actions tab.
-- The release workflow pushes its `chore(release)` commit straight to `main`. If branch protection is turned on later, let `github-actions[bot]` push or the release step fails.
+- Never bump `version` or add a release heading by hand; CI refuses it. Releases are weekly: `release.yml` runs every Monday at 14:00 UTC, bumps from the PR titles merged since the last tag and opens a `chore(release)` PR. CI runs on it, and its `release` job merges it, tags `vX.Y.Z` and publishes the GitHub release. A week with nothing releasable makes no release. To ship sooner, run it by hand from the Actions tab.
+- `main` is protected by a ruleset: pull requests only, squash merge, every CI check green, no force push or deletion. Nothing can bypass it, the release included, so never push straight to `main`. The release needs the repo setting "Allow GitHub Actions to create and approve pull requests" so `release.yml` can open its PR.
 
 ## Docs site
 
