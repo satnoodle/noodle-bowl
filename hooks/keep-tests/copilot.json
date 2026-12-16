@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 .agents/hooks/keep-tests.py",
+        "powershell": "python .agents/hooks/keep-tests.py",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}
