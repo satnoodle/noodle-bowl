@@ -1,0 +1,171 @@
+name: Narrated comments
+
+# Lists the comments a pull request adds that describe the edit instead of
+# the code: "added a retry here", "now uses the cache", "previously this
+# returned None", "changed as requested". Coding agents write these a lot.
+# They read fine in the diff, then go stale the day after merge, because the
+# code no longer says what it was changed from.
+#
+# It reads the diff only. Nothing from the pull request is run. Each finding
+# becomes a warning on the line and a row in the job summary. It doesn't fail
+# the check unless you set FAIL_ON_FINDINGS to "true".
+#
+# Works on any language with #, //, --, ; or /* */ comments. Markdown, text
+# files and changelogs are skipped, since they are meant to talk about
+# changes. To keep one comment on purpose, put "narration-ok" in it.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  narrated-comments:
+    name: Find comments that narrate the change
+    runs-on: ubuntu-latest
+    env:
+      FAIL_ON_FINDINGS: "false"
+      # Space-separated globs of paths to skip, on top of the built-in ones.
+      SKIP: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Diff against the base branch
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: git diff -U0 --no-color --no-ext-diff "$BASE"...HEAD > "$RUNNER_TEMP/pr.diff"
+      - name: Check added comments
+        run: |
+          python3 - "$RUNNER_TEMP/pr.diff" <<'PY'
+          import fnmatch, os, re, sys
+
+          # Line comment markers by file extension.
+          MARKERS = {}
+          for exts, marks in [
+              ("py rb sh bash zsh pl r yml yaml toml cfg conf mk cmake ex exs nim tf hcl ps1 dockerfile makefile", ("#",)),
+              ("js jsx mjs cjs ts tsx go java kt kts scala swift rs c h cc cpp hpp cs dart zig groovy gradle proto", ("//",)),
+              ("php", ("//", "#")),
+              ("sql lua hs elm ada", ("--",)),
+              ("clj cljs el lisp scm asm s", (";",)),
+              ("ini", (";", "#")),
+          ]:
+              for ext in exts.split():
+                  MARKERS[ext] = marks
+          BLOCK = {"js", "jsx", "mjs", "cjs", "ts", "tsx", "go", "java", "kt", "kts", "scala", "swift",
+                   "rs", "c", "h", "cc", "cpp", "hpp", "cs", "dart", "php", "css", "scss", "less", "sql", "groovy"}
+          SKIP = ["*.md", "*.mdx", "*.rst", "*.txt", "CHANGELOG*", "HISTORY*", "NEWS*", "*.lock",
+                  "*/vendor/*", "vendor/*", "*/node_modules/*", "*.min.js", "*.snap"]
+          SKIP += os.environ.get("SKIP", "").split()
+
+          # Each pattern is a way a comment talks about the edit, not the code.
+          NARRATION = [
+              (r"^(i |we )?(have )?(just )?(added|changed|updated|modified|replaced|refactored|rewrote|rewritten|switched|reverted|tweaked|adjusted|moved|renamed)\b",
+               "starts by saying what was changed"),
+              (r"^(fixed|fix for|fixes|bug ?fix)\b", "describes a fix instead of the behaviour"),
+              (r"\b(now|instead) (uses?|returns?|calls?|handles?|checks?|reads?|writes?|sends?|supports?|accepts?|works)\b",
+               "compares with what the code did before"),
+              (r"\b(previously|before this change|before the change|used to|no longer|the old (code|version|logic|implementation)|the new (code|version|logic|implementation))\b",
+               "refers to an older version of the code"),
+              (r"\b(as requested|as (you )?asked|as discussed|per (the |your )?(request|review|feedback|comment)|the user (asked|wants|wanted|requested))\b",
+               "refers to the conversation that produced it"),
+              (r"\b(this|the|my) (change|edit|fix|update|refactor) (makes|ensures|adds|removes|fixes|is|was)\b",
+               "talks about the edit itself"),
+          ]
+          NARRATION = [(re.compile(p, re.I), why) for p, why in NARRATION]
+          OK = "narration-ok"
+
+          def prop(value):
+              """Escape a value for a workflow command property."""
+              return (value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                      .replace(":", "%3A").replace(",", "%2C"))
+
+          def markers_for(path):
+              name = path.rsplit("/", 1)[-1]
+              ext = name.rsplit(".", 1)[-1].lower() if "." in name else name.lower()
+              return MARKERS.get(ext, ()), ext in BLOCK
+
+          def outside_strings(code, pos):
+              """True when position pos isn't inside a quoted string (good enough for one line)."""
+              before = code[:pos]
+              return before.count('"') % 2 == 0 and before.count("'") % 2 == 0 and before.count("`") % 2 == 0
+
+          def comment_text(line, marks, block, in_block):
+              """Return (comment text or None, still inside a block comment)."""
+              s = line.strip()
+              if in_block:
+                  end = s.find("*/")
+                  text = s[:end] if end >= 0 else s
+                  return text.lstrip("* ").strip() or None, end < 0
+              if block and "/*" in s:
+                  start = s.find("/*")
+                  if outside_strings(s, start):
+                      rest = s[start + 2:].lstrip("*")
+                      end = rest.find("*/")
+                      return (rest[:end] if end >= 0 else rest).strip() or None, end < 0
+              for m in marks:
+                  idx = s.find(m)
+                  while idx >= 0:
+                      prev = s[idx - 1] if idx else " "
+                      if (idx == 0 or prev in " \t") and outside_strings(s, idx):
+                          text = s[idx + len(m):].lstrip(m[0]).strip()
+                          if m == "#" and idx == 0 and (text.startswith("!") or s.startswith("#!") or text.startswith("-*-")):
+                              return None, False
+                          return text or None, False
+                      idx = s.find(m, idx + 1)
+              return None, False
+
+          def findings(diff):
+              path, marks, block, line_no, in_block = None, (), False, 0, False
+              for raw in diff.splitlines():
+                  if raw.startswith("+++ "):
+                      target = raw[4:].strip()
+                      path = None if target == "/dev/null" else (target[2:] if target.startswith("b/") else target)
+                      if path and any(fnmatch.fnmatch(path, g) or fnmatch.fnmatch(path.rsplit("/", 1)[-1], g) for g in SKIP):
+                          path = None
+                      marks, block = markers_for(path) if path else ((), False)
+                      in_block = False
+                      continue
+                  if raw.startswith("@@"):
+                      m = re.search(r"\+(\d+)", raw)
+                      line_no = int(m.group(1)) if m else 0
+                      in_block = False
+                      continue
+                  if not raw.startswith("+") or raw.startswith("+++"):
+                      continue
+                  current, line_no = line_no, line_no + 1
+                  if not path or not (marks or block):
+                      continue
+                  text, in_block = comment_text(raw[1:], marks, block, in_block)
+                  # One word ("Added") is more likely a heading in a string than a comment.
+                  if not text or OK in text or len(text.split()) < 2:
+                      continue
+                  for pattern, why in NARRATION:
+                      if pattern.search(text):
+                          yield path, current, text, why
+                          break
+
+          diff = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+          found = list(findings(diff))
+          summary = ["## Narrated comments", ""]
+          if not found:
+              summary.append("No added comment narrates the change.")
+          else:
+              summary += [f"{len(found)} added comment(s) describe the edit rather than the code. "
+                          "Say why the code is the way it is, or delete the comment: "
+                          "the history of the change belongs in the commit message and the PR.", "",
+                          "| File | Line | Comment | Why |", "|---|---|---|---|"]
+              for path, line, text, why in found:
+                  short = text if len(text) <= 80 else text[:77] + "..."
+                  short = short.replace("|", "\\|")
+                  summary.append(f"| `{path}` | {line} | {short} | {why} |")
+                  print(f"::warning file={prop(path)},line={line}::narrated comment: {why}")
+          text = "\n".join(summary) + "\n"
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          if out:
+              with open(out, "a", encoding="utf-8") as fh:
+                  fh.write(text)
+          print(text)
+          sys.exit(1 if found and os.environ.get("FAIL_ON_FINDINGS", "").lower() == "true" else 0)
+          PY
