@@ -81,6 +81,7 @@ Hooks run a small script on your agent's tool calls, so a rule holds even when t
 | [`hooks/protect-files`](hooks/protect-files/README.md) | 🔒 Keeps edit tools off secrets, lockfiles and `.git/`, plus any paths you list in `.protected-paths`. |
 | [`hooks/keep-tests`](hooks/keep-tests/README.md) | 🧪 Stops the agent from switching tests off to get green: blocks new `skip`, `only` and `xfail` markers and deleted test files. |
 | [`hooks/stub-guard`](hooks/stub-guard/README.md) | 🚧 Stops the agent from passing off a placeholder as done: blocks new `NotImplementedError`, `todo!()`, `// ... rest of the code` elisions and made-up API keys in source files. |
+| [`hooks/no-swallowed-errors`](hooks/no-swallowed-errors/README.md) | 🙈 Stops the agent from hiding a failure it couldn't fix: blocks new `except: pass`, empty `catch {}` blocks, `.catch(() => {})`, `_ = err` and `rescue nil`. |
 
 ## Workflows
 

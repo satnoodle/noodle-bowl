@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 .agents/hooks/no-swallowed-errors.py",
+        "powershell": "python .agents/hooks/no-swallowed-errors.py",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}
