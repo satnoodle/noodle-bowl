@@ -50,6 +50,7 @@ What works where, and the limits, is on the [compatibility page](https://satnood
 | Skill | What it does |
 |---|---|
 | [`skills/context-handoff`](skills/context-handoff/SKILL.md) | 🥢 Write a short, checkable handoff (goal, state, decisions, session rules, open threads, next step) before an agent session runs out of context, and on resume check it against the repo so the new session catches new commits, branch switches and changed files before acting. |
+| [`skills/diff-vs-ask`](skills/diff-vs-ask/SKILL.md) | 🎯 Tie every hunk of a diff to an ask and revert or flag the rest. |
 | [`skills/pr-autopsy`](skills/pr-autopsy/SKILL.md) | 🩻 Diagnose a failed GitHub Actions run on a pull request, name the root cause in one sentence, and push or propose the smallest fix. |
 | [`skills/prove-it-fails`](skills/prove-it-fails/SKILL.md) | 🧪 Prove a bug fix is real by running its tests with the fix set aside, where they must fail, and with it back, where they must pass. |
 | [`skills/readme-glowup`](skills/readme-glowup/SKILL.md) | ✨ Rewrite the first screen of a README with a one-line hook, demo GIF slot, 3-command quickstart checked against the repo. |
