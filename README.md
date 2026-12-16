@@ -1,10 +1,16 @@
 # noodle-bowl 🍜
 
-[![CI](https://github.com/satnoodle/noodle-bowl/actions/workflows/ci.yml/badge.svg)](https://github.com/satnoodle/noodle-bowl/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-orange)
+[![CI](https://github.com/satnoodle/noodle-bowl/actions/workflows/ci.yml/badge.svg)](https://github.com/satnoodle/noodle-bowl/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-7bc67e?labelColor=1a1410) ![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-ffc93c?labelColor=1a1410) ![Works with Claude Code, Codex and Copilot](https://img.shields.io/badge/works%20with-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Copilot-ff8fb1?labelColor=1a1410)
 
 **A bowl of agent ingredients.** Four kinds, each as important as the others: **skills** that teach your coding agent new tricks, **instructions** that keep agents on your house rules, **hooks** that check what the agent is about to do before it does it, and **workflows**: GitHub Actions that test, merge and release your work on autopilot.
 
 Every piece is a single folder you can copy into your own setup. Browse them all on the [docs site](https://satnoodle.github.io/noodle-bowl/).
+
+```bash
+npx skills add satnoodle/noodle-bowl
+```
+
+That one line installs every skill in Claude Code, Codex or Copilot. Plugin installs that get updates, and hand copies, are under [Install](#install).
 
 ## What it looks like in real life
 
