@@ -9,6 +9,14 @@ on:
 permissions:
   contents: read
 
+# Opening a PR with labels, or editing its body, fires several events within
+# seconds, and each one used to run the full suite on the same commit. Only the
+# newest run per pull request matters, so cancel the older ones. Pushes to main
+# group by commit, so they never cancel each other.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   conventions:
     name: Conventional title and versioning
