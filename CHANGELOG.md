@@ -9,6 +9,9 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+### Added
+- Instructions: `no-silent-fallbacks`, rules for Claude Code, Codex and Copilot that stop an agent hiding failures behind empty catch blocks, made-up default values or a quiet backup code path.
+
 ## [1.1.0] - 2026-12-14
 
 ### Added
