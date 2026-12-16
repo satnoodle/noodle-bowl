@@ -5,9 +5,20 @@ on:
     types: [opened, edited, synchronize, reopened, ready_for_review, labeled, unlabeled]
   push:
     branches: [main]
+  # release.yml starts CI on its release/vX.Y.Z branch this way, because a pull
+  # request opened with GITHUB_TOKEN doesn't start workflows.
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+# Opening a PR with labels, or editing its body, fires several events within
+# seconds, and each one used to run the full suite on the same commit. Only the
+# newest run per pull request matters, so cancel the older ones. Pushes to main
+# group by commit, so they never cancel each other.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   conventions:
@@ -229,3 +240,40 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run pages.yml --repo "${{ github.repository }}" --ref main
+
+  # The weekly release PR (see release.yml). Same gate as automerge: every check
+  # above must pass. Then squash-merge, tag the merge commit and publish.
+  release:
+    name: Merge and publish the release
+    needs: [validate, plugin, agents, shellcheck, links, docs, skill-eval]
+    if: github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'release/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      BRANCH: ${{ github.ref_name }}
+    steps:
+      - name: Squash-merge the release PR
+        id: merge
+        run: |
+          tag="${BRANCH#release/}"
+          number=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number --jq '.[0].number')
+          if [ -z "$number" ]; then echo "No open pull request for $BRANCH"; exit 1; fi
+          gh pr view "$number" --repo "$REPO" --json body --jq .body > "$RUNNER_TEMP/notes.md"
+          gh pr merge "$number" --repo "$REPO" --squash --delete-branch \
+            --match-head-commit "$GITHUB_SHA" --subject "chore(release): $tag (#$number)"
+          sha=$(gh pr view "$number" --repo "$REPO" --json mergeCommit --jq .mergeCommit.oid)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Tag and publish the GitHub release
+        run: |
+          gh release create "${{ steps.merge.outputs.tag }}" --repo "$REPO" \
+            --target "${{ steps.merge.outputs.sha }}" --title "${{ steps.merge.outputs.tag }}" \
+            --notes-file "$RUNNER_TEMP/notes.md"
+      # The changelog page changed, so rebuild the docs.
+      - name: Publish docs
+        run: gh workflow run pages.yml --repo "$REPO" --ref main

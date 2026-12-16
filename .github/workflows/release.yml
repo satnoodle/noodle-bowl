@@ -3,13 +3,13 @@ name: Release
 # Cuts one Semantic Versioning release a week, every Monday at 14:00 UTC
 # (9 AM Toronto in winter, 10 AM in summer), from the Conventional Commit
 # titles that merged since the last tag (see scripts/release.py). It updates
-# .claude-plugin/marketplace.json and CHANGELOG.md, commits them, tags vX.Y.Z
-# and publishes the GitHub release. Nothing releasable since the last tag means
-# no release that week.
+# .claude-plugin/marketplace.json and CHANGELOG.md on a release/vX.Y.Z branch,
+# opens a pull request and starts CI on it. CI's release job merges it, tags
+# vX.Y.Z and publishes the GitHub release. Nothing releasable since the last tag
+# means no release that week.
 #
 # Pull requests never bump the version. To ship sooner, run this workflow by hand
-# (Actions > Release > Run workflow). The release commit and tag are pushed with
-# GITHUB_TOKEN, so they don't start CI or this workflow again.
+# (Actions > Release > Run workflow).
 on:
   schedule:
     - cron: "0 14 * * 1"
@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
   actions: write
 
 concurrency:
@@ -25,7 +26,7 @@ concurrency:
 
 jobs:
   release:
-    name: Version, tag and publish
+    name: Open the release pull request
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,25 +47,24 @@ jobs:
         run: |
           python scripts/release.py apply "${{ steps.plan.outputs.version }}" "$RUNNER_TEMP/notes.md"
           python scripts/validate.py
-      - name: Commit, tag and push
+      # main only takes changes through a pull request that passed CI, and GitHub
+      # Actions can't bypass that on a personal-account repo. So the release goes
+      # through a PR: push a release branch, open the PR, then start CI on the
+      # branch. A PR opened with GITHUB_TOKEN doesn't start CI by itself, but a
+      # workflow_dispatch does. When CI passes, its release job squash-merges the
+      # PR, tags the merge commit and publishes the GitHub release.
+      - name: Open the release pull request and start CI
         if: steps.plan.outputs.version != ''
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: v${{ steps.plan.outputs.version }}
         run: |
+          branch="release/$TAG"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
           git commit -am "chore(release): $TAG"
-          git tag -a "$TAG" -m "$TAG"
-          git push --atomic origin HEAD:main "refs/tags/$TAG"
-      - name: Publish GitHub release
-        if: steps.plan.outputs.version != ''
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: v${{ steps.plan.outputs.version }}
-        run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
-      # The changelog page changed, so rebuild the docs. pages.yml skips while the repo is private.
-      - name: Publish docs
-        if: steps.plan.outputs.version != ''
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+          git push --force origin "$branch"
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+            --title "chore(release): $TAG" --body-file "$RUNNER_TEMP/notes.md"
+          gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$branch"
