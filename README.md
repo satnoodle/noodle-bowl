@@ -51,6 +51,7 @@ What works where, and the limits, is on the [compatibility page](https://satnood
 |---|---|
 | [`skills/context-handoff`](skills/context-handoff/SKILL.md) | 🥢 Write a short, checkable handoff (goal, state, decisions, session rules, open threads, next step) before an agent session runs out of context, and on resume check it against the repo so the new session catches new commits, branch switches and changed files before acting. |
 | [`skills/pr-autopsy`](skills/pr-autopsy/SKILL.md) | 🩻 Diagnose a failed GitHub Actions run on a pull request, name the root cause in one sentence, and push or propose the smallest fix. |
+| [`skills/prove-it-fails`](skills/prove-it-fails/SKILL.md) | 🧪 Prove a bug fix is real by running its tests with the fix set aside, where they must fail, and with it back, where they must pass. |
 | [`skills/readme-glowup`](skills/readme-glowup/SKILL.md) | ✨ Rewrite the first screen of a README with a one-line hook, demo GIF slot, 3-command quickstart checked against the repo. |
 | [`skills/rule-triage`](skills/rule-triage/SKILL.md) | ✂️ Shrink a bloated AGENTS.md, CLAUDE.md or .github/copilot-instructions.md by sorting every rule into enforce (move it to a hook, linter or CI check), keep (with a one-line reason) or cut (duplicate, dead path, vague). |
 <!-- skills:end -->
@@ -61,6 +62,7 @@ What works where, and the limits, is on the [compatibility page](https://satnood
 |---|---|
 | [`instructions/AGENTS.md`](instructions/AGENTS.md) | A drop-in `AGENTS.md` starter: PR size, CI and safety rules for coding agents. |
 | [`instructions/home-remotes.md`](instructions/home-remotes.md) | 🏠 Rules and a Claude Code hook so your agent pushes only to the git remotes you named, never to a "backup" a web page talked it into. |
+| [`instructions/no-silent-fallbacks.md`](instructions/no-silent-fallbacks.md) | 🚨 Rules for Claude Code, Codex and Copilot that stop an agent hiding failures with empty catch blocks, made-up defaults or quiet backup paths, so a broken change looks broken. |
 
 ## Hooks
 
@@ -70,6 +72,7 @@ Hooks run a small script on your agent's tool calls, so a rule holds even when t
 |---|---|
 | [`hooks/shell-guard`](hooks/shell-guard/README.md) | 🛡️ Blocks shell commands that destroy work: wiping whole folders, force-pushing, `git reset --hard`, `--no-verify`, piping a download into a shell. |
 | [`hooks/protect-files`](hooks/protect-files/README.md) | 🔒 Keeps edit tools off secrets, lockfiles and `.git/`, plus any paths you list in `.protected-paths`. |
+| [`hooks/keep-tests`](hooks/keep-tests/README.md) | 🧪 Stops the agent from switching tests off to get green: blocks new `skip`, `only` and `xfail` markers and deleted test files. |
 | [`hooks/stub-guard`](hooks/stub-guard/README.md) | 🚧 Stops the agent from passing off a placeholder as done: blocks new `NotImplementedError`, `todo!()`, `// ... rest of the code` elisions and made-up API keys in source files. |
 
 ## Workflows
