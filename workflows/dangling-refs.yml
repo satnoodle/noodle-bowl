@@ -1,0 +1,271 @@
+name: Dangling references
+
+# Lists every place a pull request leaves pointing at a file it deleted or
+# renamed: imports, relative links, config paths, Dockerfile COPY lines,
+# docs. Coding agents delete and move files during a refactor and fix the
+# references they happen to see, so the rest break quietly: a script nobody
+# runs in CI, a doc link, a path in a config file.
+#
+# It reads the diff and the files in the checkout as plain text. Nothing from
+# the pull request is run. Each finding becomes a warning on the line and a
+# row in the job summary. It doesn't fail the check unless you set
+# FAIL_ON_FINDINGS to "true".
+#
+# What counts as a reference to a removed file:
+#   - its repo path, with or without the extension (scripts/old_build.sh)
+#   - a relative path that resolves to it from the referring file
+#     (import "./legacy/auth", [guide](../docs/old.md), include "../x.h")
+#   - its Python module path (pkg.legacy.auth, from pkg.legacy import auth)
+#   - its file name alone, when no other file in the repo had that name
+#   - a folder the pull request emptied, written as a path (src/legacy/)
+# To keep one line on purpose, put "dangling-ok" on it.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dangling-refs:
+    name: Find references to deleted or renamed files
+    runs-on: ubuntu-latest
+    env:
+      FAIL_ON_FINDINGS: "false"
+      # Space-separated globs of paths to skip, on top of the built-in ones.
+      SKIP: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check references to removed files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 - "$BASE" <<'PY'
+          import fnmatch, os, posixpath, re, subprocess, sys
+
+          SKIP = ["CHANGELOG*", "HISTORY*", "NEWS*", "RELEASE*NOTES*", "*.lock", "package-lock.json",
+                  "pnpm-lock.yaml", "go.sum", "*.min.js", "*.min.css", "*.map", "*.snap", "*.svg",
+                  "vendor/*", "*/vendor/*", "node_modules/*", "*/node_modules/*"]
+          SKIP += os.environ.get("SKIP", "").split()
+          OK = "dangling-ok"
+          MAX_BYTES = 1_000_000
+          WORD = r"A-Za-z0-9_\-"
+
+          def git(*args):
+              return subprocess.run(["git", *args], check=True, capture_output=True).stdout.decode("utf-8", "replace")
+
+          def skipped(path):
+              name = path.rsplit("/", 1)[-1]
+              return any(fnmatch.fnmatch(path, g) or fnmatch.fnmatch(name, g) for g in SKIP)
+
+          def prop(value):
+              """Escape a value for a workflow command property."""
+              return (value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                      .replace(":", "%3A").replace(",", "%2C"))
+
+          def stem(path):
+              head, _, name = path.rpartition("/")
+              base = name.rsplit(".", 1)[0] if "." in name.lstrip(".") else name
+              return f"{head}/{base}" if head else base
+
+          def removed_files(base):
+              """(old path, new path or None) for every file the PR deletes or renames."""
+              out = git("diff", "--name-status", "-M", "-z", f"{base}...HEAD").split("\0")
+              i, found = 0, []
+              while i < len(out) and out[i]:
+                  status = out[i]
+                  if status.startswith("R"):
+                      found.append((out[i + 1], out[i + 2]))
+                      i += 3
+                  elif status.startswith("C"):
+                      i += 3
+                  else:
+                      if status.startswith("D"):
+                          found.append((out[i + 1], None))
+                      i += 2
+              return found
+
+          def python_modules(path):
+              if not path.endswith(".py") or path.endswith("__init__.py"):
+                  return []
+              parts = path[:-3].split("/")
+              mods = [".".join(parts)]
+              if len(parts) > 1 and parts[0] in ("src", "lib"):
+                  mods.append(".".join(parts[1:]))
+              return [m for m in mods if "." in m and all(p.isidentifier() for p in m.split("."))]
+
+          def build_targets(removed, head_files, base_files):
+              """Needles to search for, each tied to the removed path it points at."""
+              head_set = set(head_files)
+              head_stems = {stem(p) for p in head_files}
+              all_head_dirs = set()
+              for p in head_files:
+                  parts = p.split("/")[:-1]
+                  for n in range(1, len(parts) + 1):
+                      all_head_dirs.add("/".join(parts[:n]))
+              base_names = {}
+              for p in base_files:
+                  base_names.setdefault(p.rsplit("/", 1)[-1], set()).add(p)
+              head_names = {p.rsplit("/", 1)[-1] for p in head_files}
+
+              literal, modules, gone = [], [], {}
+              for old, new in removed:
+                  if old in head_set:
+                      continue
+                  what = f"renamed to {new}" if new else "deleted"
+                  gone[old] = what
+                  literal.append((old, old, what, "path"))
+                  s = stem(old)
+                  if s != old and s not in head_stems and "/" in s:
+                      literal.append((s, old, what, "stem"))
+                  name = old.rsplit("/", 1)[-1]
+                  if ("/" in old and "." in name.lstrip(".") and len(name) >= 6
+                          and base_names.get(name) == {old} and name not in head_names):
+                      literal.append((name, old, what, "name"))
+                  for mod in python_modules(old):
+                      modules.append((mod, old, what))
+              # Folders the PR emptied completely.
+              for old in list(gone):
+                  parts = old.split("/")[:-1]
+                  for n in range(len(parts), 0, -1):
+                      folder = "/".join(parts[:n])
+                      if folder in all_head_dirs:
+                          break
+                      key = folder + "/"
+                      if key not in gone:
+                          gone[key] = "removed with its whole folder"
+                          if "/" in folder or len(folder) >= 6:
+                              literal.append((key, key, "removed with its whole folder", "path"))
+              return literal, modules, gone, head_set, all_head_dirs
+
+          DELIM = " \t'\"`(=:,[{<>"
+
+          def literal_hit(line, needle, kind):
+              """needle appears as a whole path, not as part of a longer name or another folder's path."""
+              stem_only = kind == "stem"
+              start = 0
+              while True:
+                  i = line.find(needle, start)
+                  if i < 0:
+                      return False
+                  start = i + 1
+                  end = i + len(needle)
+                  after = line[end] if end < len(line) else " "
+                  if not needle.endswith("/") and (re.match(f"[{WORD}]", after) or (stem_only and after == ".")):
+                      continue
+                  j = i
+                  while j > 0 and line[j - 1] not in DELIM:
+                      j -= 1
+                  prefix = line[j:i]
+                  if prefix in ("", "./", "/"):
+                      return True
+                  # A unique file name after a variable folder: "$ROOT/tools/old.sh", "${dir}/old.sh".
+                  if kind == "name" and prefix.endswith("/") and re.search(r"[$%{]", prefix):
+                      return True
+
+          REL = re.compile(r"""(?:(['"`])(\.{1,2}/[^'"`\s]+)\1|\]\(\s*([^)\s#?]+)|(?:src|href)=["']([^"'#?]+))""")
+          CODE_EXTS = ("", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts", ".vue", ".svelte",
+                       ".json", ".css", ".scss", ".sass", ".less", ".py", ".rb", ".md", ".mdx", ".h", ".hpp")
+
+          def relative_target(ref_file, spec, gone, head_set, head_dirs):
+              """The removed path a relative reference resolves to, or None."""
+              if re.match(r"^[a-z][a-z0-9+.-]*:", spec, re.I) or spec.startswith(("/", "#", "~", "@")):
+                  return None
+              if not spec.startswith(("./", "../")) and "/" not in spec and "." not in spec:
+                  return None
+              path = posixpath.normpath(posixpath.join(posixpath.dirname(ref_file), spec))
+              if path.startswith("../") or path == "..":
+                  return None
+              if path in head_set or path in head_dirs:
+                  return None
+              if any(path + ext in head_set for ext in CODE_EXTS[1:]):
+                  return None
+              if any(f"{path}/index{ext}" in head_set for ext in CODE_EXTS[1:]):
+                  return None
+              for ext in CODE_EXTS:
+                  if path + ext in gone:
+                      return path + ext
+              for ext in CODE_EXTS[1:]:
+                  if f"{path}/index{ext}" in gone:
+                      return f"{path}/index{ext}"
+              if path + "/" in gone:
+                  return path + "/"
+              return None
+
+          def main():
+              base = sys.argv[1]
+              removed = removed_files(base)
+              summary = ["## Dangling references", ""]
+              found = []
+              if not removed:
+                  summary.append("This pull request deletes or renames no files.")
+              else:
+                  head_files = [p for p in git("ls-files", "-z").split("\0") if p]
+                  base_files = [p for p in git("ls-tree", "-r", "--name-only", "-z", base).split("\0") if p]
+                  literal, modules, gone, head_set, head_dirs = build_targets(removed, head_files, base_files)
+                  mod_res = [(re.compile(rf"(?<![{WORD}.]){re.escape(m)}(?![{WORD}])"), m, old, what)
+                             for m, old, what in modules]
+                  from_res = []
+                  for m, old, what in modules:
+                      pkg, _, leaf = m.rpartition(".")
+                      from_res.append((re.compile(rf"\bfrom\s+{re.escape(pkg)}\s+import\s+(.+)"), leaf, old, what))
+                  for ref in head_files:
+                      if skipped(ref) or ref in gone:
+                          continue
+                      try:
+                          if os.path.getsize(ref) > MAX_BYTES:
+                              continue
+                          with open(ref, "rb") as fh:
+                              data = fh.read()
+                      except OSError:
+                          continue
+                      if b"\0" in data[:8192]:
+                          continue
+                      for n, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
+                          if OK in line:
+                              continue
+                          hits = {}
+                          for needle, old, what, kind in literal:
+                              if needle in line and literal_hit(line, needle, kind):
+                                  hits.setdefault(old, (needle, what))
+                          for rx, m, old, what in mod_res:
+                              if m in line and rx.search(line):
+                                  hits.setdefault(old, (m, what))
+                          for rx, leaf, old, what in from_res:
+                              mt = rx.search(line)
+                              if mt and leaf in re.findall(r"[A-Za-z_]\w*", mt.group(1).split("#")[0]):
+                                  hits.setdefault(old, (leaf, what))
+                          for mt in REL.finditer(line):
+                              spec = mt.group(2) or mt.group(3) or mt.group(4)
+                              target = spec and relative_target(ref, spec, gone, head_set, head_dirs)
+                              if target:
+                                  hits.setdefault(target, (spec, gone[target]))
+                          # A file inside a removed folder says more than the folder itself.
+                          for folder in [k for k in hits if k.endswith("/")]:
+                              if any(k != folder and k.startswith(folder) for k in hits):
+                                  del hits[folder]
+                          for old, (needle, what) in sorted(hits.items()):
+                              found.append((ref, n, old, what, needle))
+                  if not found:
+                      summary.append(f"{len(removed)} file(s) deleted or renamed, and nothing in the repo still points at them.")
+                  else:
+                      summary += [f"{len(found)} line(s) still point at a file this pull request deleted or renamed. "
+                                  "Update them, or put `dangling-ok` on the line if the reference is meant to stay.", "",
+                                  "| File | Line | Points at | Which was | Matched |", "|---|---|---|---|---|"]
+                      for ref, n, old, what, needle in found:
+                          cell = needle if len(needle) <= 60 else needle[:57] + "..."
+                          cell = cell.replace("|", "\\|").replace("`", "'")
+                          summary.append(f"| `{ref}` | {n} | `{old}` | {what} | `{cell}` |")
+                          print(f"::warning file={prop(ref)},line={n}::still points at {old}, which was {what}")
+              text = "\n".join(summary) + "\n"
+              out = os.environ.get("GITHUB_STEP_SUMMARY")
+              if out:
+                  with open(out, "a", encoding="utf-8") as fh:
+                      fh.write(text)
+              print(text)
+              return 1 if found and os.environ.get("FAIL_ON_FINDINGS", "").lower() == "true" else 0
+
+          sys.exit(main())
+          PY
