@@ -9,6 +9,8 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-21
+
 ### Added
 - Instructions: `no-silent-fallbacks`, rules for Claude Code, Codex and Copilot that stop an agent hiding failures behind empty catch blocks, made-up default values or a quiet backup code path.
 - Hooks: `stub-guard`, which stops an agent from passing off a placeholder as finished code. It blocks edits that add a "not implemented" body, a comment standing in for existing code, a "placeholder for now" comment or a made-up API key to a source file, and leaves tests, mocks, examples and docs alone. One script for Claude Code, Codex and Copilot.
