@@ -14,6 +14,7 @@ Write your notes under `Unreleased`. The release workflow moves them under the n
 - Hooks: `stub-guard`, which stops an agent from passing off a placeholder as finished code. It blocks edits that add a "not implemented" body, a comment standing in for existing code, a "placeholder for now" comment or a made-up API key to a source file, and leaves tests, mocks, examples and docs alone. One script for Claude Code, Codex and Copilot.
 - Skills: `diff-vs-ask`, which ties every hunk of a change to a numbered ask before the agent says it's done, then reverts or flags the hunks no ask covers and catches asks with no change at all. Its helper lists hunks with stable ids and hints (whitespace only, new dependency, lockfile, CI, rename) and checks the map.
 - Workflows: `narrated-comments`, a pull request check that warns on added comments which describe the edit instead of the code ("added a retry here", "now uses the cache", "as requested"). Works on any language with line or block comments, reads the diff only, and fails the check only if you set `FAIL_ON_FINDINGS`.
+- Workflows: `snapshot-review`, a pull request check that lists every snapshot, golden and approved-output file a PR adds, rewrites or deletes (Jest, Vitest, insta, syrupy, Playwright, ApprovalTests, Verify and Go golden files), flags snapshot changes with nothing else in the PR to explain them, and fails on committed leftovers like `.snap.new` and `.received.` files. Set `FAIL_ON` to change when it fails.
 
 ## [1.1.0] - 2026-12-14
 
