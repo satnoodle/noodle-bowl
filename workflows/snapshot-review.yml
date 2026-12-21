@@ -1,0 +1,183 @@
+name: Snapshot review
+
+# Puts every snapshot, golden and approved-output file a pull request
+# rewrites in front of the reviewer. Regenerating snapshots is one command,
+# so a coding agent that hits a failing snapshot test often just updates the
+# snapshot. The test goes green and a real change in behaviour rides along
+# in a file nobody reads.
+#
+# For each rewritten snapshot it adds a warning and a row in the job summary
+# with the lines changed. It also flags two things:
+#   - unexplained: snapshots changed, but nothing else in the pull request
+#     did (docs aside), so nothing explains why the output moved.
+#   - leftovers: files a snapshot tool writes for you to review and then
+#     delete, such as *.snap.new, *.pending-snap or *.received.*
+#
+# It reads the diff only. Nothing from the pull request is run.
+#
+# FAIL_ON decides when the check fails:
+#   none        never, report only
+#   leftovers   only when leftover review files are committed (default)
+#   unexplained leftovers, or snapshots changed with nothing to explain them
+#   any         any snapshot that changed or was deleted
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot-review:
+    name: List rewritten snapshots
+    runs-on: ubuntu-latest
+    env:
+      FAIL_ON: "leftovers"
+      # A snapshot with at least this many changed lines is marked as large.
+      LARGE_LINES: "200"
+      # Space-separated globs for your own snapshot files, on top of the built-in ones.
+      SNAPSHOT_GLOBS: ""
+      # Space-separated globs of paths to ignore entirely.
+      SKIP: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: List changed files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff -z -M --no-color --name-status "$BASE"...HEAD > "$RUNNER_TEMP/status"
+          git diff -z -M --no-color --numstat "$BASE"...HEAD > "$RUNNER_TEMP/numstat"
+      - name: Review snapshot changes
+        run: |
+          python3 - "$RUNNER_TEMP/status" "$RUNNER_TEMP/numstat" <<'PY'
+          import fnmatch, os, sys
+
+          # Snapshot, golden and approved-output files, by common test tools.
+          SNAPSHOT = [
+              "*/__snapshots__/*", "__snapshots__/*",            # Jest, Vitest
+              "*/__image_snapshots__/*", "__image_snapshots__/*",
+              "*.snap",                                           # Jest, Vitest, insta
+              "*-snapshots/*",                                    # Playwright screenshots
+              "*.ambr",                                           # syrupy
+              "*.golden", "*/golden/*", "*/goldens/*", "*/testdata/*golden*",
+              "*.approved.*", "*.verified.*",                     # ApprovalTests, Verify
+          ]
+          SNAPSHOT += os.environ.get("SNAPSHOT_GLOBS", "").split()
+          # Files a snapshot tool writes for you to review, then accept or delete.
+          LEFTOVER = ["*.snap.new", "*.pending-snap", "*.received.*", "*/__diff_output__/*"]
+          # Changes that can't explain new output.
+          DOCS = ["*.md", "*.mdx", "*.rst", "*.txt", "*.adoc", "docs/*", "*/docs/*",
+                  "CHANGELOG*", "LICENSE*", "AUTHORS*", "NOTICE*"]
+          SKIP = os.environ.get("SKIP", "").split()
+          KINDS = {"A": "added", "M": "changed", "D": "deleted", "R": "renamed", "C": "copied", "T": "changed"}
+
+          def matches(path, globs):
+              name = path.rsplit("/", 1)[-1]
+              return any(fnmatch.fnmatchcase(path, g) or fnmatch.fnmatchcase(name, g) for g in globs)
+
+          def read_status(raw):
+              """name-status -z: status, path, and a second path for renames and copies."""
+              parts, out, i = raw.split("\0"), [], 0
+              while i < len(parts) and parts[i]:
+                  code = parts[i][0]
+                  if code in "RC":
+                      out.append((code, parts[i + 2], parts[i + 1]))
+                      i += 3
+                  else:
+                      out.append((code, parts[i + 1], None))
+                      i += 2
+              return out
+
+          def read_numstat(raw):
+              """numstat -z: added, deleted, path; renames give an empty path, then old and new."""
+              parts, out, i = raw.split("\0"), {}, 0
+              while i < len(parts) and parts[i]:
+                  added, deleted, path = parts[i].split("\t", 2)
+                  if path:
+                      i += 1
+                  else:
+                      path = parts[i + 2]
+                      i += 3
+                  binary = added == "-"
+                  out[path] = (0 if binary else int(added), 0 if binary else int(deleted), binary)
+              return out
+
+          def prop(value):
+              """Escape a value for a workflow command property."""
+              return (value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                      .replace(":", "%3A").replace(",", "%2C"))
+
+          status = read_status(open(sys.argv[1], encoding="utf-8", errors="replace").read())
+          numstat = read_numstat(open(sys.argv[2], encoding="utf-8", errors="replace").read())
+          large = int(os.environ.get("LARGE_LINES") or 200)
+          fail_on = (os.environ.get("FAIL_ON") or "leftovers").strip().lower()
+
+          snapshots, leftovers, explaining = [], [], []
+          for code, path, old in status:
+              if matches(path, SKIP):
+                  continue
+              if matches(path, LEFTOVER):
+                  if code != "D":
+                      leftovers.append(path)
+              elif matches(path, SNAPSHOT) or (old and matches(old, SNAPSHOT)):
+                  added, deleted, binary = numstat.get(path, (0, 0, False))
+                  snapshots.append((path, old, KINDS.get(code, "changed"), added, deleted, binary))
+              elif not matches(path, DOCS):
+                  explaining.append(path)
+
+          rewritten = [s for s in snapshots if s[2] != "added"]
+          unexplained = bool(rewritten) and not explaining
+
+          summary = ["## Snapshot review", ""]
+          if not snapshots and not leftovers:
+              summary.append("No snapshot, golden or approved-output file changed.")
+          if snapshots:
+              summary += [f"{len(snapshots)} snapshot file(s) changed, {len(rewritten)} of them rewritten or deleted. "
+                          "Read each one like code: a snapshot that moved means the output moved.", "",
+                          "| File | Change | Lines | Note |", "|---|---|---|---|"]
+              for path, old, kind, added, deleted, binary in snapshots:
+                  lines = "binary" if binary else f"+{added} -{deleted}"
+                  note = []
+                  if old and old != path:
+                      note.append(f"from `{old}`")
+                  if binary:
+                      note.append("image or binary: open it")
+                  elif kind != "added" and added + deleted >= large:
+                      note.append("large rewrite")
+                  summary.append(f"| `{path}` | {kind} | {lines} | {', '.join(note)} |")
+                  if kind == "added":
+                      print(f"::notice file={prop(path)}::new snapshot: check it records the output you expect")
+                  elif kind == "deleted":
+                      print(f"::warning file={prop(path)}::snapshot deleted: make sure the test it belonged to went too")
+                  else:
+                      print(f"::warning file={prop(path)}::snapshot {kind} ({lines}): check the new output is intended")
+          if unexplained:
+              msg = ("Snapshots changed but nothing else in this pull request did, apart from docs. "
+                     "Nothing explains why the output moved: a dependency, the clock, ordering or the "
+                     "environment may have changed it, or the snapshot was regenerated to hide a failure.")
+              summary += ["", f"**Unexplained:** {msg}"]
+              print(f"::warning title=Unexplained snapshot change::{msg}")
+          if leftovers:
+              summary += ["", "**Leftover review files.** A snapshot tool writes these for you to accept or "
+                          "delete. They should never be committed:", ""]
+              for path in leftovers:
+                  summary.append(f"- `{path}`")
+                  print(f"::error file={prop(path)}::leftover snapshot review file: accept or delete it, don't commit it")
+
+          text = "\n".join(summary) + "\n"
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          if out:
+              with open(out, "a", encoding="utf-8") as fh:
+                  fh.write(text)
+          print(text)
+
+          failed = {
+              "none": False,
+              "leftovers": bool(leftovers),
+              "unexplained": bool(leftovers) or unexplained,
+              "any": bool(leftovers) or bool(rewritten),
+          }.get(fail_on, bool(leftovers))
+          sys.exit(1 if failed else 0)
+          PY

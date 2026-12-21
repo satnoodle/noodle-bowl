@@ -89,6 +89,7 @@ Hooks run a small script on your agent's tool calls, so a rule holds even when t
 | [`workflows/`](workflows/) | Copy-paste GitHub Actions: CI with link checks, safe auto-merge on green, weekly link checks and tagged releases. |
 | [`workflows/skill-gate.yml`](workflows/skill-gate.yml) | 🚧 A pull request check that makes someone read every skill before it lands, and blocks files nobody can review in a diff. |
 | [`workflows/narrated-comments.yml`](workflows/narrated-comments.yml) | 💬 A pull request check that flags added comments which narrate the edit ("now uses", "previously", "as requested") instead of explaining the code. |
+| [`workflows/snapshot-review.yml`](workflows/snapshot-review.yml) | 📸 A pull request check that lists every snapshot, golden and approved-output file a PR rewrites, flags snapshots that moved with nothing to explain them, and fails on leftover `.snap.new` or `.received.` files. |
 
 ## Repo layout
 
