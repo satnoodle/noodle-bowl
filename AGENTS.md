@@ -13,15 +13,18 @@ Public, copy-paste agent ingredients for Claude Code, Codex, GitHub Copilot and 
 | Path | What it is |
 |---|---|
 | `skills/<name>/SKILL.md` | One skill per folder. Helpers live in `skills/<name>/scripts/`. |
-| `tests/<name>/` | Tests for a skill's helpers, kept outside the skill so installs stay lean. `tests/release/` and `tests/sync-agent-files/` test the scripts of the same name. |
+| `tests/<name>/` | Tests for a skill's or hook's helpers, kept outside the skill so installs stay lean. `tests/release/`, `tests/sync-agent-files/` and `tests/skill-eval/` test the scripts of those names; `tests/skill-gate/` tests the script inside `workflows/skill-gate.yml`. |
 | `template/SKILL.template.md` | Start new skills from this. It isn't named `SKILL.md`, so skill installers don't pick it up as a skill. |
-| `instructions/` | Drop-in rules files for other repos. |
+| `instructions/` | Drop-in rules files for other repos. `instructions/AGENTS.md` is a product file, not rules for this repo. Codex merges every `AGENTS.md` from the repo root down to its working folder, and Claude Code can load one when it reads a file in that folder, so start agents from the repo root. Where the starter and this file differ, this file wins. |
 | `hooks/<name>/` | One agent hook per folder: the script, `claude.json`, `codex.json`, `copilot.json` and a README. Copied by hand, never installed by the plugin. |
 | `workflows/` | Copy-paste GitHub Actions templates. `.github/workflows/` runs this repo's own CI. |
+| `.github/PULL_REQUEST_TEMPLATE.md` | The PR description headings and checklist. |
 | `scripts/validate.py` | Checks skill spec, plugin catalog, changelog and README index. |
+| `scripts/skills_lib.py` | Shared helper that finds skills and reads their frontmatter, used by the other scripts. |
 | `scripts/build_index.py` | Regenerates the README skills table. |
 | `scripts/sync_agent_files.py` | Regenerates `.github/copilot-instructions.md` from this file and checks that `CLAUDE.md` imports it. |
 | `scripts/release.py` | Conventional Commit title check, next-version calculation and changelog cut, used by CI and `release.yml`. |
+| `scripts/skill_eval_summary.py` | Gates CI on the SkillEvaluator Tier 1 reports and writes the job summary. |
 | `.claude-plugin/marketplace.json` | Plugin catalog. Claude Code, Codex CLI and Copilot CLI all install from it, and CI checks that they can. |
 | `site/` | The docs site (Astro Starlight), published to GitHub Pages. |
 | `scripts/build_docs.py` | Generates the site's skill, instruction, workflow, changelog and contributing pages from the repo. |
