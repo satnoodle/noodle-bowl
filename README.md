@@ -70,6 +70,7 @@ What works where, and the limits, is on the [compatibility page](https://satnood
 | [`instructions/AGENTS.md`](instructions/AGENTS.md) | A drop-in `AGENTS.md` starter: PR size, CI and safety rules for coding agents. |
 | [`instructions/home-remotes.md`](instructions/home-remotes.md) | 🏠 Rules and a Claude Code hook so your agent pushes only to the git remotes you named, never to a "backup" a web page talked it into. |
 | [`instructions/no-silent-fallbacks.md`](instructions/no-silent-fallbacks.md) | 🚨 Rules for Claude Code, Codex and Copilot that stop an agent hiding failures with empty catch blocks, made-up defaults or quiet backup paths, so a broken change looks broken. |
+| [`instructions/todo-detours.md`](instructions/todo-detours.md) | 🚏 Rules for Claude Code, Codex and Copilot so an old `TODO` or ticket number in the code stays background: no chasing closed tickets, no surprise fixes, and a short "seen, not touched" list at the end. |
 
 ## Hooks
 
