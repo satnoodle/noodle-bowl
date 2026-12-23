@@ -78,6 +78,7 @@ Hooks run a small script on your agent's tool calls, so a rule holds even when t
 | Path | What it is |
 |---|---|
 | [`hooks/shell-guard`](hooks/shell-guard/README.md) | 🛡️ Blocks shell commands that destroy work: wiping whole folders, force-pushing, `git reset --hard`, `--no-verify`, piping a download into a shell. |
+| [`hooks/bulk-edit-guard`](hooks/bulk-edit-guard/README.md) | 🧹 Stops blind rewrites across many files: `sed -i` over a wildcard, inline scripts that save over a whole folder, and `sort f > f`, which empties the file first. |
 | [`hooks/protect-files`](hooks/protect-files/README.md) | 🔒 Keeps edit tools off secrets, lockfiles and `.git/`, plus any paths you list in `.protected-paths`. |
 | [`hooks/keep-tests`](hooks/keep-tests/README.md) | 🧪 Stops the agent from switching tests off to get green: blocks new `skip`, `only` and `xfail` markers and deleted test files. |
 | [`hooks/stub-guard`](hooks/stub-guard/README.md) | 🚧 Stops the agent from passing off a placeholder as done: blocks new `NotImplementedError`, `todo!()`, `// ... rest of the code` elisions and made-up API keys in source files. |
