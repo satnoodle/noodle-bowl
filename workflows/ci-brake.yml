@@ -1,0 +1,193 @@
+name: CI brake
+
+# Stops one pull request from burning through your GitHub Actions minutes.
+#
+# A coding agent stuck in a "push, watch it fail, push again" loop starts
+# every check again on each push. On each push this workflow adds up the job
+# minutes the pull request used in the last WINDOW_HOURS. Once that is over
+# BUDGET_MINUTES it cancels the pull request's running checks and fails, with
+# a message telling the agent to stop pushing. Other pull requests carry on.
+#
+# To let a pull request continue, do one of these, then re-run its checks:
+#   - add the label in OVERRIDE_LABEL;
+#   - wait until older runs fall outside the window.
+#
+# It uses pull_request_target so that GitHub runs the copy on your default
+# branch: a pull request can't raise its own budget. That trigger is only
+# safe because nothing here checks out or runs code from the pull request.
+# Keep it that way. It starts working once it is on your default branch.
+#
+# Good to know:
+#   - It is a brake, not a cap. Checks start before it can cancel them, and
+#     it uses about a minute itself on each push, which it doesn't count.
+#     Set a budget in your GitHub billing settings as well.
+#   - Minutes are rounded up per job, as on your bill, but macOS, Windows and
+#     larger runners cost more per minute than this shows. Self-hosted
+#     runners are counted too.
+#   - Re-running a check whose run is older than the window isn't counted.
+#   - Cancelled checks don't pass, so a required check keeps the merge blocked.
+#   - Anyone who can label can add the override, including an agent that uses
+#     your token.
+#   - If the GitHub API can't be reached, it warns and lets the checks run.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  actions: write # list runs and cancel them
+
+concurrency:
+  group: ci-brake-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ci-brake:
+    name: Stop runaway CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BUDGET_MINUTES: "240"
+      WINDOW_HOURS: "24"
+      OVERRIDE_LABEL: "ci-budget-ok"
+      # Workflows to leave running, by name, one per line. Add any that
+      # shouldn't stop halfway, such as a preview deploy.
+      KEEP: |
+      # Which runs to count and cancel. Add "push" if your checks run on push,
+      # but not if a long-lived branch such as develop ever opens a pull
+      # request: its deploys would be cancelled too.
+      EVENTS: "pull_request"
+      # Checks from the same push can start a little later than this one, so
+      # it looks again this many seconds after the first round of cancelling.
+      SETTLE_SECONDS: "20"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Add up this pull request's minutes
+        run: |
+          python3 - <<'PY'
+          import json, math, os, sys, time, urllib.error, urllib.parse, urllib.request
+          from datetime import datetime, timedelta, timezone
+
+          API = f"{os.environ['GITHUB_API_URL']}/repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs"
+          NOW = datetime.now(timezone.utc)
+
+          def call(url, method="GET"):
+              request = urllib.request.Request(url, method=method, headers={
+                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28"})
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  return json.loads(response.read() or b"{}")
+
+          def when(stamp):
+              return datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+
+          def pr_runs(pr, since, events):
+              """This pull request's runs since a time, newest first."""
+              query = {"branch": pr["head"]["ref"], "created": f">={since:%Y-%m-%dT%H:%M:%SZ}", "per_page": 100}
+              for page in range(1, 11):
+                  batch = call(f"{API}?{urllib.parse.urlencode({**query, 'page': page})}")["workflow_runs"]
+                  for run in batch:
+                      # A fork can have a branch with the same name, so compare the repository as well.
+                      if (run.get("head_repository") or {}).get("id") != pr["head"]["repo"]["id"]:
+                          continue
+                      # GitHub leaves this list empty for forks. When it's filled in, it settles the question.
+                      numbers = [p["number"] for p in run.get("pull_requests") or []]
+                      if run["event"] in events and (not numbers or pr["number"] in numbers):
+                          yield run
+                  if len(batch) < 100:
+                      return
+
+          def minutes(run):
+              """Job minutes across every attempt, each job rounded up."""
+              total = 0
+              for page in range(1, 11):
+                  jobs = call(f"{API}/{run['id']}/jobs?filter=all&per_page=100&page={page}")["jobs"]
+                  for job in jobs:
+                      # No runner means it was skipped, or is still in the queue.
+                      if job.get("runner_id") and job.get("started_at"):
+                          end = when(job["completed_at"]) if job.get("completed_at") else NOW
+                          total += max(1, math.ceil((end - when(job["started_at"])).total_seconds() / 60))
+                  if len(jobs) < 100:
+                      break
+              return total
+
+          def cancel_running(pr, since, events, keep):
+              """Cancel this pull request's unfinished runs, twice, to catch late starters."""
+              asked, stopped = set(), []
+              for attempt in range(2):
+                  if attempt:
+                      time.sleep(float(os.environ["SETTLE_SECONDS"]))
+                  for run in pr_runs(pr, since, events):
+                      if run["status"] == "completed" or run["name"] in keep or run["id"] in asked:
+                          continue
+                      asked.add(run["id"])
+                      try:
+                          call(f"{API}/{run['id']}/cancel", "POST")
+                          stopped.append(run["name"])
+                      except urllib.error.HTTPError as error:
+                          if error.code != 409:  # 409: it finished in the meantime
+                              print(f"::warning::ci-brake couldn't cancel run {run['id']} (HTTP {error.code})")
+              return stopped
+
+          def report(lines):
+              text = "\n".join(lines) + "\n"
+              print(text)
+              if os.environ.get("GITHUB_STEP_SUMMARY"):
+                  with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+                      fh.write(text)
+
+          def main():
+              with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as fh:
+                  pr = json.load(fh)["pull_request"]
+              label = os.environ["OVERRIDE_LABEL"]
+              if label in [item["name"] for item in pr["labels"]]:
+                  report([f"CI brake is off for this pull request: it has the `{label}` label."])
+                  return 0
+              if not pr["head"]["repo"]:
+                  report(["CI brake skipped: the fork behind this pull request was deleted."])
+                  return 0
+
+              budget, hours = float(os.environ["BUDGET_MINUTES"]), float(os.environ["WINDOW_HOURS"])
+              events = os.environ["EVENTS"].split()
+              keep = {line.strip() for line in os.environ["KEEP"].splitlines() if line.strip()}
+              since = NOW - timedelta(hours=hours)
+
+              used, table = 0, {}
+              for run in pr_runs(pr, since, events):
+                  spent = minutes(run)
+                  used += spent
+                  count, total = table.get(run["name"], (0, 0))
+                  table[run["name"]] = (count + 1, total + spent)
+                  if used > budget:
+                      break  # enough to decide, so save the API calls
+
+              over = used > budget
+              lines = ["## CI brake", "",
+                       f"{'At least ' if over else ''}{used} job minutes in the last {hours:g} hours. "
+                       f"The budget is {budget:g}.", ""]
+              if table:
+                  lines += ["| Workflow | Runs | Minutes |", "|---|---|---|"]
+                  for name, (count, total) in sorted(table.items(), key=lambda row: -row[1][1]):
+                      lines.append(f"| {name.replace('|', chr(92) + '|')} | {count} | {total} |")
+              if not over:
+                  report(lines)
+                  return 0
+
+              stopped = cancel_running(pr, since, events, keep)
+              advice = ("Stop pushing. Run the failing check locally, fix it there, and push once. "
+                        f"To continue, a person adds the `{label}` label and re-runs the cancelled checks.")
+              lines += ["", f"**Over budget.** Cancelled {len(stopped)} running workflow run(s). {advice}"]
+              report(lines)
+              print(f"::error title=CI budget spent::This pull request used at least {used} CI minutes "
+                    f"in {hours:g} hours (budget {budget:g}). {advice}")
+              return 1
+
+          try:
+              code = main()
+          except Exception as error:
+              # A broken brake must never be the reason nobody can merge.
+              print(f"::warning title=CI brake didn't run::{type(error).__name__}: {error}")
+              code = 0
+          sys.exit(code)
+          PY

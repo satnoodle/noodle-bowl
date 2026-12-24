@@ -8,6 +8,7 @@ Copy any of these into `.github/workflows/` in your own repo. None of them needs
 | `links-weekly.yml` | Re-checks links every Monday and opens an issue if any have broken. |
 | `skill-gate.yml` | Makes a reviewer look at every agent skill a PR adds or changes: lists the whole skill folder, blocks binaries, bytecode, archives, huge files and invisible characters, and flags risky lines like piping a download into a shell. |
 | `narrated-comments.yml` | Lists the comments a pull request adds that describe the edit instead of the code, like "added a retry here" or "now uses the cache", as warnings on each line. Any language, reads the diff only, never fails the check unless you ask it to. |
+| `ci-brake.yml` | Gives each pull request a budget of CI minutes. When an agent keeps pushing and the last 24 hours go over it, the check cancels that pull request's running checks and fails until a person adds a label. |
 | `release.yml` | Push a `v*` tag to publish a GitHub release with notes generated from merged PRs. Pair it with `.github/release.yml` to group notes by label. |
 
 ## In real life
@@ -16,6 +17,7 @@ Copy any of these into `.github/workflows/` in your own repo. None of them needs
 - `links-weekly.yml`: **Without it:** a page your README links to moves, and visitors hit a dead link for months before anyone says so. **With it:** the links get checked every Monday, and a broken one shows up as an issue in your repo.
 - `skill-gate.yml`: **Without it:** a pull request adds a skill with a risky script tucked three folders deep, and it merges because the diff looked like a small text change. **With it:** the check lists every file in the skill and flags risky lines, so a person has to read it before it lands.
 - `narrated-comments.yml`: **Without it:** your agent fixes a bug and leaves `# Changed to use the new client, previously this called the old API` above the line. It makes sense in the diff, and a month later nobody knows what "new" or "previously" meant. **With it:** the pull request shows a warning on that line, and the comment gets rewritten to say why the code is the way it is, or deleted.
+- `ci-brake.yml`: **Without it:** you leave an agent fixing a failing test overnight. It pushes sixty times, every push starts the whole test suite, and you find out from the bill. **With it:** once the pull request has used its minutes, its checks stop and the agent is told to stop pushing. You add a label in the morning if you want it to carry on.
 - `release.yml`: **Without it:** you ship a new version and then spend half an hour writing release notes from memory. **With it:** you push a version tag and a release appears with notes listing every merged pull request.
 
 ## Auto-merge rules
