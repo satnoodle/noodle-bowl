@@ -89,6 +89,7 @@ Hooks run a small script on your agent's tool calls, so a rule holds even when t
 | [`workflows/`](workflows/) | Copy-paste GitHub Actions: CI with link checks, safe auto-merge on green, weekly link checks and tagged releases. |
 | [`workflows/skill-gate.yml`](workflows/skill-gate.yml) | 🚧 A pull request check that makes someone read every skill before it lands, and blocks files nobody can review in a diff. |
 | [`workflows/narrated-comments.yml`](workflows/narrated-comments.yml) | 💬 A pull request check that flags added comments which narrate the edit ("now uses", "previously", "as requested") instead of explaining the code. |
+| [`workflows/ci-brake.yml`](workflows/ci-brake.yml) | 🛑 A per-pull-request budget for CI minutes: when an agent keeps pushing, it cancels that pull request's running checks until a person says carry on. |
 
 ## Repo layout
 
