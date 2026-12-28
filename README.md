@@ -1,5 +1,7 @@
 # noodle-bowl 🍜
 
+![noodle-bowl: copy-paste skills, instructions, hooks and workflows for your coding agent](site/public/card.svg)
+
 [![CI](https://github.com/satnoodle/noodle-bowl/actions/workflows/ci.yml/badge.svg)](https://github.com/satnoodle/noodle-bowl/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-7bc67e?labelColor=1a1410) ![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-ffc93c?labelColor=1a1410) ![Works with Claude Code, Codex and Copilot](https://img.shields.io/badge/works%20with-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Copilot-ff8fb1?labelColor=1a1410)
 
 **A bowl of agent ingredients.** Four kinds, each as important as the others: **skills** that teach your coding agent new tricks, **instructions** that keep agents on your house rules, **hooks** that check what the agent is about to do before it does it, and **workflows**: GitHub Actions that test, merge and release your work on autopilot.
