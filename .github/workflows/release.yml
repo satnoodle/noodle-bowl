@@ -6,7 +6,7 @@ name: Release
 # .claude-plugin/marketplace.json and CHANGELOG.md on a release/vX.Y.Z branch,
 # opens a pull request and starts CI on it. CI's release job merges it, tags
 # vX.Y.Z and publishes the GitHub release. Nothing releasable since the last tag
-# means no release that week.
+# means no release that week. A failure opens an issue (scripts/release_alert.sh).
 #
 # Pull requests never bump the version. To ship sooner, run this workflow by hand
 # (Actions > Release > Run workflow).
@@ -19,6 +19,7 @@ permissions:
   contents: write
   pull-requests: write
   actions: write
+  issues: write
 
 concurrency:
   group: release
@@ -68,3 +69,9 @@ jobs:
           gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
             --title "chore(release): $TAG" --body-file "$RUNNER_TEMP/notes.md"
           gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$branch"
+      - name: Open an issue if the release failed
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: bash scripts/release_alert.sh "${VERSION:+v$VERSION}"

@@ -13,7 +13,7 @@ Public, copy-paste agent ingredients for Claude Code, Codex, GitHub Copilot and 
 | Path | What it is |
 |---|---|
 | `skills/<name>/SKILL.md` | One skill per folder. Helpers live in `skills/<name>/scripts/`. |
-| `tests/<name>/` | Tests for a skill's helpers, kept outside the skill so installs stay lean. `tests/release/` and `tests/sync-agent-files/` test the scripts of the same name. |
+| `tests/<name>/` | Tests for a skill's helpers, kept outside the skill so installs stay lean. `tests/release/`, `tests/release-alert/` and `tests/sync-agent-files/` test the scripts of the same name. |
 | `template/SKILL.template.md` | Start new skills from this. It isn't named `SKILL.md`, so skill installers don't pick it up as a skill. |
 | `instructions/` | Drop-in rules files for other repos. |
 | `hooks/<name>/` | One agent hook per folder: the script, `claude.json`, `codex.json`, `copilot.json` and a README. Copied by hand, never installed by the plugin. |
@@ -22,6 +22,7 @@ Public, copy-paste agent ingredients for Claude Code, Codex, GitHub Copilot and 
 | `scripts/build_index.py` | Regenerates the README skills table. |
 | `scripts/sync_agent_files.py` | Regenerates `.github/copilot-instructions.md` from this file and checks that `CLAUDE.md` imports it. |
 | `scripts/release.py` | Conventional Commit title check, next-version calculation and changelog cut, used by CI and `release.yml`. |
+| `scripts/release_alert.sh` | Opens or updates an issue when the weekly release fails. Used by `release.yml` and CI's `release-alert` job. |
 | `.claude-plugin/marketplace.json` | Plugin catalog. Claude Code, Codex CLI and Copilot CLI all install from it, and CI checks that they can. |
 | `site/` | The docs site (Astro Starlight), published to GitHub Pages. |
 | `scripts/build_docs.py` | Generates the site's skill, instruction, workflow, changelog and contributing pages from the repo. |
