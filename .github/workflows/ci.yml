@@ -277,3 +277,22 @@ jobs:
       # The changelog page changed, so rebuild the docs.
       - name: Publish docs
         run: gh workflow run pages.yml --repo "$REPO" --ref main
+
+  # A failed check skips the release job above, so without this a stuck release
+  # would only show up in the Actions tab.
+  release-alert:
+    name: Report a failed release
+    needs: [release]
+    if: >-
+      always() && needs.release.result != 'success' &&
+      github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'release/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open or update the issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/release_alert.sh "${GITHUB_REF_NAME#release/}"
