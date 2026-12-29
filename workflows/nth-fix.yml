@@ -1,0 +1,154 @@
+name: Nth fix
+
+# Warns when a pull request changes lines that were already fixed recently.
+# "3 fixes landed on these lines in the last 90 days" is a hint that the
+# earlier patches treated a symptom, and it's hard to see in a diff: a diff
+# shows the new patch, never the pile it lands on.
+#
+# For each place the pull request changes, git traces those exact lines back
+# through the target branch and the check counts the commits whose title says
+# fix, bugfix, hotfix or revert. Two or more, and you get a warning on the
+# line and the list of earlier fixes in the job summary. A place that only
+# gains lines is traced through the lines on either side of it.
+#
+# It reads git history only. Nothing from the pull request is run, and it
+# doesn't fail the check unless you set FAIL_ON_FINDINGS to "true". It is only
+# as good as your commit titles: "wip" and "updates" count as nothing.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  nth-fix:
+    name: Look for lines that keep getting fixed
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DAYS: "90"        # how far back to look
+      MIN_FIXES: "2"    # earlier fixes on the same lines before it warns
+      FAIL_ON_FINDINGS: "false"
+      # Space-separated globs of paths to skip, on top of the built-in ones.
+      SKIP: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Trace the changed lines
+        run: |
+          python3 - <<'PY'
+          import fnmatch, os, re, subprocess, sys, time
+
+          DAYS = int(os.environ.get("DAYS") or 90)
+          MIN_FIXES = max(1, int(os.environ.get("MIN_FIXES") or 2))
+          # On a pull request, HEAD is a test merge and HEAD^1 is the target branch.
+          BASE = "HEAD^1"
+          MAX_LINES = 40      # a bigger replaced block is a rewrite, not a patch
+          MAX_PLACES = 300    # places traced per pull request
+          BUDGET = 300        # seconds for all the tracing together
+
+          SKIP = ["*.md", "*.mdx", "*.rst", "*.txt", "CHANGELOG*", "*.lock", "*-lock.json", "*-lock.yaml",
+                  "go.sum", "*.snap", "*.min.js", "*.svg", "vendor/*", "*/vendor/*", "*/node_modules/*"]
+          SKIP += os.environ.get("SKIP", "").split()
+
+          FIX = re.compile(r"^\W*(fix(es|ed|ing)?|hot-?fix|bug-?fix|revert)\b", re.I)
+          # Fixes to wording or layout say nothing about the code's behaviour.
+          COSMETIC = re.compile(r"^\W*fix\w*\W+(\w+\W+){0,2}(typos?|lint(ing|er)?|format(ting)?|whitespace|spelling|indent(ation)?)\b", re.I)
+
+          # A version number moves with every release, so its history isn't a sign of trouble.
+          VERSION = re.compile(r"""^\W*(\w+[._-])*version["']?\s*[:=]""", re.I)
+
+          def git(*args, timeout=60):
+              return subprocess.run(["git", "-c", "core.quotepath=off", *args], check=True, timeout=timeout,
+                                    stdout=subprocess.PIPE).stdout.decode("utf-8", "replace")
+
+          def places(diff):
+              """Yield (old path, old first line, old last line, new path, new line) for each changed place."""
+              old = new = None
+              left_old = left_new = 0
+              for raw in diff.split("\n"):
+                  # Inside a hunk, a line that looks like a header is just content.
+                  if left_old and raw.startswith("-"):
+                      left_old -= 1
+                  elif left_new and raw.startswith("+"):
+                      left_new -= 1
+                  elif raw.startswith("--- "):
+                      old = raw[6:].rstrip("\t") if raw.startswith("--- a/") else None
+                  elif raw.startswith("+++ "):
+                      new = raw[6:].rstrip("\t") if raw.startswith("+++ b/") else None
+                  elif raw.startswith("@@ "):
+                      m = re.match(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", raw)
+                      start, count = int(m[1]), int(m[2] or 1)
+                      left_old, left_new = count, int(m[4] or 1)
+                      if old and new:
+                          first, last = (start, start + count - 1) if count else (start, start + 1)
+                          yield old, first, last, new, max(1, int(m[3]))
+
+          def skipped(path):
+              name = path.rsplit("/", 1)[-1]
+              return any(fnmatch.fnmatch(path, g) or fnmatch.fnmatch(name, g) for g in SKIP)
+
+          def earlier_fixes(path, first, last, timeout):
+              """Commits on the target branch in the last DAYS days that fixed these lines, newest first."""
+              out = git("log", "-L", f"{first},{last}:{path}", "--no-patch", "--no-merges", f"--since={DAYS} days ago",
+                        "--format=%h%x09%cs%x09%s", BASE, "--", timeout=timeout)
+              commits = [line.split("\t", 2) for line in out.splitlines() if line.count("\t") >= 2]
+              return tuple(tuple(c) for c in commits if FIX.search(c[2]) and not COSMETIC.search(c[2]))
+
+          def prop(value):
+              """Escape a value for a workflow command property."""
+              return (value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                      .replace(":", "%3A").replace(",", "%2C"))
+
+          def plain(text):
+              """Commit titles are someone else's text: show them as text, not as Markdown or HTML."""
+              return re.sub(r"([\\`*_\[\]<>|#!~])", r"\\\1", text[:100])
+
+          diff = git("diff", "-U0", "--no-color", "--no-ext-diff", "-M", "--src-prefix=a/", "--dst-prefix=b/", BASE, "HEAD")
+          found, untraced, contents, deadline = {}, 0, {}, time.monotonic() + BUDGET
+          todo = [p for p in places(diff) if not skipped(p[3])]
+          for n, (old, first, last, new, line) in enumerate(todo):
+              left = deadline - time.monotonic()
+              if n >= MAX_PLACES or left <= 0 or last - first >= MAX_LINES:
+                  untraced += 1
+                  continue
+              if old not in contents:
+                  text = git("show", f"{BASE}:{old}")
+                  contents[old] = text.removesuffix("\n").split("\n") if text else []
+              first, last = max(1, first), min(last, len(contents[old]))
+              if first > last or all(VERSION.match(l) for l in contents[old][first - 1:last]):
+                  continue
+              try:
+                  fixes = earlier_fixes(old, first, last, left)
+              except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                  untraced += 1
+                  continue
+              if len(fixes) >= MIN_FIXES:
+                  # Neighbouring edits with the same history are one finding.
+                  found.setdefault((new, fixes), line)
+
+          summary = ["## Lines that keep getting fixed", ""]
+          if found:
+              summary += ["These lines were already fixed more than once. Before merging another change to them, "
+                          "ask what the earlier fixes missed.", ""]
+          else:
+              summary += [f"Traced {len(todo) - untraced} changed place(s). None had {MIN_FIXES} or more fixes in the last {DAYS} days.", ""]
+          for (path, fixes), line in sorted(found.items(), key=lambda f: (-len(f[0][1]), f[0][0], f[1])):
+              many = f"{len(fixes)} fix{'es' if len(fixes) > 1 else ''}"
+              print(f"::warning file={prop(path)},line={line}::{many} already landed on these lines in the last {DAYS} days. "
+                    "Did they miss the cause? The job summary lists them.")
+              summary += [f"**{plain(path)}, line {line}: {many} in {DAYS} days**", ""]
+              summary += [f"- {day} {sha} {plain(title)}" for sha, day, title in fixes] + [""]
+          if untraced:
+              summary += [f"{untraced} changed place(s) not traced: over {MAX_LINES} lines, past the limit of "
+                          f"{MAX_PLACES} places, or out of time.", ""]
+          text = "\n".join(summary)
+          if os.environ.get("GITHUB_STEP_SUMMARY"):
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+                  fh.write(text)
+          print(text)
+          sys.exit(1 if found and os.environ.get("FAIL_ON_FINDINGS", "").lower() == "true" else 0)
+          PY
