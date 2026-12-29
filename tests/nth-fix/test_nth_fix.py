@@ -140,6 +140,18 @@ class NthFixTest(unittest.TestCase):
         self.assertEqual(self.warnings(r), [])
         self.assertIn("Traced 0", r.stdout)
 
+    def test_version_lines_are_left_alone(self):
+        for n in range(3):
+            self.commit("fix: something else", body(l10=f'  "version": "1.0.{n}",'), days=9 - n)
+        self.pull_request(body(l10='  "version": "1.0.9",'))
+        self.assertEqual(self.warnings(self.run_check()), [])
+
+    def test_file_without_a_final_newline(self):
+        self.commit("fix: a", "x\na")
+        self.commit("fix: b", "x\nb", days=9)
+        self.pull_request("x\nc")
+        self.assertEqual(self.warnings(self.run_check()), [("app.py", "2", "2")])
+
     def test_big_rewrites_are_reported_as_not_traced(self):
         self.commit("fix: a", "a\n" * 50)
         self.commit("fix: b", "b\n" * 50, days=9)
